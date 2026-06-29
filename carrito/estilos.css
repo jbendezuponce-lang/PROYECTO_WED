@@ -1,0 +1,222 @@
+/* =========================================
+   BASE Y SOLUCIÓN AL SCROLLBAR
+   ========================================= */
+html {
+    overflow-y: scroll; 
+    box-sizing: border-box;
+}
+
+*, *:before, *:after {
+    box-sizing: inherit;
+}
+
+body {
+    font-family: Arial, sans-serif;
+    margin: 0;
+    padding: 0;
+    /* Fondo ligeramente gris azulado, típico de carritos de compra */
+    background-color: #f8fafc; 
+}
+
+/* =========================================
+   HEADER, BUSCADOR Y ACCIONES (UNIFICADO)
+   ========================================= */
+header {
+    background: linear-gradient(90deg, #0f172a 0%, #1e293b 100%);
+    padding: 15px 30px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap; 
+    gap: 15px;
+    position: sticky;
+    top: 0;
+    z-index: 1000;
+    box-shadow: 0 4px 15px rgba(0, 0, 0, 0.2);
+}
+
+.logo { display: flex; align-items: center; }
+.logo a { color: #ffffff; text-decoration: none; font-size: 24px; font-weight: bold; margin-left: 10px; }
+.logo img { height: 45px; width: auto; }
+
+.buscador { display: flex; flex-grow: 1; max-width: 500px; margin: 0 20px; }
+.buscador input { width: 100%; padding: 10px 20px; border-radius: 20px 0 0 20px; border: none; outline: none; font-size: 14px; }
+.buscador button { padding: 10px 20px; border-radius: 0 20px 20px 0; border: none; background: #f97316; color: white; cursor: pointer; font-weight: bold; transition: 0.3s; }
+.buscador button:hover { background: #ea580c; }
+
+.acciones, .menu-usuario-sesion { display: flex; align-items: center; gap: 20px; }
+.acciones a, .menu-usuario-sesion a, .perfil-usuario { display: flex; align-items: center; gap: 6px; color: #ffffff; text-decoration: none; font-weight: bold; font-size: 14px; transition: 0.3s; cursor: pointer; }
+.acciones a:hover, .menu-usuario-sesion a:hover { opacity: 0.7; }
+
+.btn-admin { color: #ef4444 !important; }
+.btn-salir { color: #f97316 !important; }
+
+/* ADAPTACIÓN PARA CELULARES */
+@media (max-width: 768px) {
+    header { padding: 15px; }
+    .buscador { order: 3; max-width: 100%; margin: 10px 0 0 0; }
+    .acciones, .menu-usuario-sesion { gap: 15px; }
+    .texto-icono { display: none; }
+}
+
+/* =========================================
+   ESTILOS ESPECÍFICOS: CARRITO DE COMPRAS
+   ========================================= */
+.carrito-wrapper { 
+    padding: 40px; 
+    max-width: 900px; 
+    margin: 0 auto; 
+    background: white; 
+    border-radius: 10px; 
+    margin-top: 30px; 
+    box-shadow: 0 4px 6px rgba(0,0,0,0.05);
+    animation-name: mover;
+    animation-duration: 2s;
+    animation-fill-mode: forwards;
+
+}
+
+@keyframes mover {
+    from{
+        opacity: 0;
+        transform: translateY(-10%);
+    }
+    to{
+        opacity: 1;
+        transform: translateY(5%);
+    }
+}
+
+.tabla-items { 
+    width: 100%; 
+    border-collapse: collapse; 
+    margin-top: 20px; 
+}
+
+.tabla-items th, .tabla-items td { 
+    padding: 15px; 
+    border-bottom: 1px solid #e2e8f0; 
+    text-align: left; 
+    vertical-align: middle;
+}
+
+.img-carrito { 
+    width: 60px; 
+    height: 80px; 
+    object-fit: contain; 
+    border-radius: 4px; 
+}
+
+.resumen-total { 
+    text-align: right; 
+    margin-top: 30px; 
+    font-size: 22px; 
+    font-weight: bold; 
+    color: #1e293b; 
+}
+
+.btn-checkout { 
+    background-color: #f97316; 
+    color: white; 
+    border: none; 
+    padding: 15px 30px; 
+    font-size: 16px; 
+    border-radius: 6px; 
+    cursor: pointer; 
+    font-weight: bold; 
+    margin-top: 15px; 
+    transition: 0.3s;
+}
+
+.btn-checkout:hover { background-color: #ea580c; }
+.btn-checkout:disabled { background-color: #94a3b8; cursor: not-allowed; }
+
+/* Botón de borrar con SVG alineado */
+.btn-borrar { 
+    display: inline-flex; 
+    align-items: center; 
+    gap: 6px; 
+    background-color: #ef4444; 
+    color: white; 
+    border: none; 
+    padding: 8px 12px; 
+    border-radius: 4px; 
+    cursor: pointer; 
+    font-weight: bold; 
+    transition: 0.2s;
+}
+
+.btn-borrar:hover { background-color: #dc2626; }
+
+
+
+/* =========================================
+   DROPDOWN DEL BUSCADOR PREDICTIVO
+   ========================================= */
+.buscador {
+    position: relative; /* Clave para que la caja flote justo debajo */
+}
+
+.dropdown-resultados {
+    position: absolute;
+    top: 110%;
+    left: 0;
+    width: 100%; /* Toma el ancho exacto del buscador */
+    background: white;
+    border-radius: 8px;
+    box-shadow: 0 10px 30px rgba(0,0,0,0.3);
+    max-height: 400px;
+    overflow-y: auto;
+    z-index: 2000;
+    display: none; /* Oculto hasta que el usuario escriba */
+    padding: 15px;
+    grid-template-columns: repeat(2, 1fr); /* Crea 2 columnas estilo Crisol */
+    gap: 15px;
+    border: 1px solid #cbd5e1;
+}
+
+.item-dropdown {
+    display: flex;
+    align-items: center;
+    gap: 15px;
+    padding: 10px;
+    border-radius: 6px;
+    text-decoration: none;
+    color: #1e293b;
+    transition: 0.2s;
+    border: 1px solid #f1f5f9;
+}
+
+.item-dropdown:hover {
+    background: #f8fafc;
+    border-color: #cbd5e1;
+}
+
+.img-dropdown {
+    width: 45px;
+    height: 65px;
+    object-fit: cover;
+    border-radius: 4px;
+}
+
+.info-dropdown {
+    display: flex;
+    flex-direction: column;
+}
+
+.titulo-dropdown {
+    font-size: 13px;
+    font-weight: bold;
+    margin-bottom: 5px;
+    display: -webkit-box;
+    -webkit-line-clamp: 2; /* Mantiene soporte para navegadores antiguos */
+    line-clamp: 2;         /* <-- ¡ESTA ES LA SOLUCIÓN! El estándar moderno */
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+}
+
+.precio-dropdown {
+    font-size: 14px;
+    color: #002277; /* Tu azul principal */
+    font-weight: 900;
+}
