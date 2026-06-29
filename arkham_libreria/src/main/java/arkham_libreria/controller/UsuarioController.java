@@ -38,7 +38,7 @@ public class UsuarioController {
         }
 
         // Le asignamos automáticamente el rol de "Cliente"
-        Optional<Rol> rolCliente = rolRepository.findByNombre("Cliente");
+        Optional<Rol> rolCliente = rolRepository.findByNombre("CLIENTE");
         if (rolCliente.isPresent()) {
             nuevoUsuario.setRol(rolCliente.get());
         }

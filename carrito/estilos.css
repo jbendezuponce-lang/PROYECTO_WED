@@ -2,7 +2,7 @@
    BASE Y SOLUCIÓN AL SCROLLBAR
    ========================================= */
 html {
-    overflow-y: scroll; 
+    overflow-y: scroll;
     box-sizing: border-box;
 }
 
@@ -14,163 +14,280 @@ body {
     font-family: Arial, sans-serif;
     margin: 0;
     padding: 0;
-    /* Fondo ligeramente gris azulado, típico de carritos de compra */
-    background-color: #f8fafc; 
+    background-color: #f8fafc;
 }
 
 /* =========================================
-   HEADER, BUSCADOR Y ACCIONES (UNIFICADO)
+   ESTILOS ESPECÍFICOS: CARRITO DE COMPRAS (MODERNO)
    ========================================= */
-header {
-    background: linear-gradient(90deg, #0f172a 0%, #1e293b 100%);
-    padding: 15px 30px;
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    flex-wrap: wrap; 
-    gap: 15px;
-    position: sticky;
-    top: 0;
-    z-index: 1000;
-    box-shadow: 0 4px 15px rgba(0, 0, 0, 0.2);
-}
-
-.logo { display: flex; align-items: center; }
-.logo a { color: #ffffff; text-decoration: none; font-size: 24px; font-weight: bold; margin-left: 10px; }
-.logo img { height: 45px; width: auto; }
-
-.buscador { display: flex; flex-grow: 1; max-width: 500px; margin: 0 20px; }
-.buscador input { width: 100%; padding: 10px 20px; border-radius: 20px 0 0 20px; border: none; outline: none; font-size: 14px; }
-.buscador button { padding: 10px 20px; border-radius: 0 20px 20px 0; border: none; background: #f97316; color: white; cursor: pointer; font-weight: bold; transition: 0.3s; }
-.buscador button:hover { background: #ea580c; }
-
-.acciones, .menu-usuario-sesion { display: flex; align-items: center; gap: 20px; }
-.acciones a, .menu-usuario-sesion a, .perfil-usuario { display: flex; align-items: center; gap: 6px; color: #ffffff; text-decoration: none; font-weight: bold; font-size: 14px; transition: 0.3s; cursor: pointer; }
-.acciones a:hover, .menu-usuario-sesion a:hover { opacity: 0.7; }
-
-.btn-admin { color: #ef4444 !important; }
-.btn-salir { color: #f97316 !important; }
-
-/* ADAPTACIÓN PARA CELULARES */
-@media (max-width: 768px) {
-    header { padding: 15px; }
-    .buscador { order: 3; max-width: 100%; margin: 10px 0 0 0; }
-    .acciones, .menu-usuario-sesion { gap: 15px; }
-    .texto-icono { display: none; }
-}
-
-/* =========================================
-   ESTILOS ESPECÍFICOS: CARRITO DE COMPRAS
-   ========================================= */
-.carrito-wrapper { 
-    padding: 40px; 
-    max-width: 900px; 
-    margin: 0 auto; 
-    background: white; 
-    border-radius: 10px; 
-    margin-top: 30px; 
-    box-shadow: 0 4px 6px rgba(0,0,0,0.05);
-    animation-name: mover;
-    animation-duration: 2s;
-    animation-fill-mode: forwards;
-
+.carrito-wrapper {
+    padding: 40px;
+    max-width: 900px;
+    margin: 30px auto;
+    background: white;
+    border-radius: 12px;
+    box-shadow: 0 4px 20px rgba(0,0,0,0.05);
+    animation: mover 0.8s ease-out forwards;
 }
 
 @keyframes mover {
-    from{
-        opacity: 0;
-        transform: translateY(-10%);
-    }
-    to{
-        opacity: 1;
-        transform: translateY(5%);
-    }
+    from { opacity: 0; transform: translateY(-20px); }
+    to { opacity: 1; transform: translateY(0); }
 }
 
-.tabla-items { 
-    width: 100%; 
-    border-collapse: collapse; 
-    margin-top: 20px; 
+/* Transformamos la tabla en Flexbox para que sea responsive */
+.tabla-items {
+    width: 100%;
+    margin-top: 20px;
 }
 
-.tabla-items th, .tabla-items td { 
-    padding: 15px; 
-    border-bottom: 1px solid #e2e8f0; 
-    text-align: left; 
-    vertical-align: middle;
+.tabla-items thead {
+    display: none; /* Ocultamos la cabecera en móvil, la mostramos en PC */
 }
 
-.img-carrito { 
-    width: 60px; 
-    height: 80px; 
-    object-fit: contain; 
-    border-radius: 4px; 
+.tabla-items tbody {
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
 }
 
-.resumen-total { 
-    text-align: right; 
-    margin-top: 30px; 
-    font-size: 22px; 
-    font-weight: bold; 
-    color: #1e293b; 
-}
-
-.btn-checkout { 
-    background-color: #f97316; 
-    color: white; 
-    border: none; 
-    padding: 15px 30px; 
-    font-size: 16px; 
-    border-radius: 6px; 
-    cursor: pointer; 
-    font-weight: bold; 
-    margin-top: 15px; 
+/* Diseño de cada fila del carrito */
+.tabla-items tr {
+    display: grid;
+    grid-template-columns: 80px 1fr auto;
+    gap: 15px;
+    align-items: center;
+    padding: 20px;
+    background: #ffffff;
+    border: 1px solid #e2e8f0;
+    border-radius: 10px;
+    box-shadow: 0 2px 5px rgba(0,0,0,0.02);
     transition: 0.3s;
 }
 
-.btn-checkout:hover { background-color: #ea580c; }
-.btn-checkout:disabled { background-color: #94a3b8; cursor: not-allowed; }
+.tabla-items tr:hover {
+    box-shadow: 0 5px 15px rgba(0,0,0,0.05);
+    border-color: #cbd5e1;
+}
 
-/* Botón de borrar con SVG alineado */
-.btn-borrar { 
-    display: inline-flex; 
-    align-items: center; 
-    gap: 6px; 
-    background-color: #ef4444; 
-    color: white; 
-    border: none; 
-    padding: 8px 12px; 
-    border-radius: 4px; 
-    cursor: pointer; 
-    font-weight: bold; 
+/* Ocultamos los TD y los convertimos en elementos flex/grid */
+.tabla-items td {
+    border: none;
+    padding: 0;
+}
+
+/* 1. Portada */
+.tabla-items td:nth-child(1) {
+    grid-column: 1;
+    grid-row: 1 / 4;
+}
+
+.img-carrito {
+    width: 80px;
+    height: 110px;
+    object-fit: cover;
+    border-radius: 6px;
+    box-shadow: 2px 2px 8px rgba(0,0,0,0.1);
+}
+
+/* 2. Título del libro */
+.tabla-items td:nth-child(2) {
+    grid-column: 2;
+    grid-row: 1;
+    font-weight: bold;
+    font-size: 16px;
+    color: #1e293b;
+}
+
+/* 3. Precio unitario */
+.tabla-items td:nth-child(3) {
+    grid-column: 2;
+    grid-row: 2;
+    color: #64748b;
+    font-size: 14px;
+}
+
+/* 4. Cantidad */
+.tabla-items td:nth-child(4) {
+    grid-column: 2;
+    grid-row: 3;
+    font-size: 14px;
+    color: #334155;
+}
+
+/* 5. Subtotal */
+.tabla-items td:nth-child(5) {
+    grid-column: 3;
+    grid-row: 1 / 3;
+    font-size: 18px;
+    font-weight: 900;
+    color: #f97316;
+    text-align: right;
+}
+
+/* 6. Acciones (Botón Borrar) */
+.tabla-items td:nth-child(6) {
+    grid-column: 3;
+    grid-row: 3;
+    text-align: right;
+}
+
+.btn-borrar {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    background-color: #ef4444;
+    color: white;
+    border: none;
+    padding: 8px 15px;
+    border-radius: 6px;
+    cursor: pointer;
+    font-weight: bold;
+    font-size: 13px;
     transition: 0.2s;
 }
 
-.btn-borrar:hover { background-color: #dc2626; }
+.btn-borrar:hover { background-color: #dc2626; transform: scale(1.05); }
 
+/* Resumen Total */
+.resumen-total {
+    text-align: right;
+    margin-top: 30px;
+    font-size: 24px;
+    font-weight: 900;
+    color: #0f172a;
+    padding-top: 20px;
+    border-top: 2px dashed #cbd5e1;
+}
+
+.btn-checkout {
+    background-color: #f97316;
+    color: white;
+    border: none;
+    padding: 15px 40px;
+    font-size: 18px;
+    border-radius: 30px;
+    cursor: pointer;
+    font-weight: bold;
+    margin-top: 20px;
+    transition: 0.3s;
+    box-shadow: 0 4px 10px rgba(249, 115, 22, 0.3);
+}
+
+.btn-checkout:hover { 
+    background-color: #ea580c; 
+    transform: translateY(-2px);
+    box-shadow: 0 6px 15px rgba(234, 88, 12, 0.4);
+}
+.btn-checkout:disabled { background-color: #94a3b8; cursor: not-allowed; box-shadow: none; transform: none;}
+
+
+/* =========================================
+   ADAPTACIÓN DEL CARRITO PARA PC (Escritorio)
+   ========================================= */
+@media (min-width: 769px) {
+    .tabla-items { display: table; }
+    .tabla-items thead { display: table-header-group; }
+    .tabla-items tbody { display: table-row-group; }
+    
+    .tabla-items th {
+        padding: 15px;
+        border-bottom: 2px solid #e2e8f0;
+        text-align: left;
+        color: #64748b;
+        font-weight: bold;
+        text-transform: uppercase;
+        font-size: 13px;
+    }
+
+    .tabla-items tr {
+        display: table-row;
+        background: transparent;
+        border: none;
+        box-shadow: none;
+    }
+
+    .tabla-items tr:hover {
+        background: #f8fafc;
+        box-shadow: none;
+    }
+
+    .tabla-items td {
+        display: table-cell;
+        padding: 20px 15px;
+        border-bottom: 1px solid #e2e8f0;
+        vertical-align: middle;
+    }
+
+    .tabla-items td:nth-child(5), 
+    .tabla-items td:nth-child(6) {
+        text-align: center;
+    }
+}
+
+/* =========================================
+   ADAPTACIÓN DEL CARRITO PARA CELULARES
+   ========================================= */
+@media (max-width: 768px) {
+    .carrito-wrapper {
+        padding: 20px;
+        margin: 15px;
+    }
+    
+    .tabla-items tr {
+        grid-template-columns: 70px 1fr;
+        grid-template-rows: auto auto auto auto;
+        padding: 15px;
+    }
+
+    .tabla-items td:nth-child(1) { grid-row: 1 / 5; } /* Imagen ocupa las 4 filas */
+    .img-carrito { width: 70px; height: 100px; }
+    
+    .tabla-items td:nth-child(2) { grid-column: 2; grid-row: 1; font-size: 15px; } /* Título */
+    .tabla-items td:nth-child(3) { grid-column: 2; grid-row: 2; } /* Precio */
+    .tabla-items td:nth-child(4) { grid-column: 2; grid-row: 3; } /* Cantidad */
+    
+    .tabla-items td:nth-child(5) { 
+        grid-column: 2; 
+        grid-row: 4; 
+        text-align: left; 
+        font-size: 16px; 
+    } /* Subtotal a la izquierda */
+    
+    .tabla-items td:nth-child(6) { 
+        grid-column: 1 / -1; 
+        grid-row: 5; 
+        text-align: center; 
+        margin-top: 10px;
+        border-top: 1px solid #f1f5f9;
+        padding-top: 10px;
+    } /* Botón borrar centrado abajo */
+
+    .btn-borrar { width: 100%; }
+    .btn-checkout { width: 100%; }
+}
 
 
 /* =========================================
    DROPDOWN DEL BUSCADOR PREDICTIVO
    ========================================= */
-.buscador {
-    position: relative; /* Clave para que la caja flote justo debajo */
-}
+.buscador { position: relative; }
 
 .dropdown-resultados {
     position: absolute;
     top: 110%;
     left: 0;
-    width: 100%; /* Toma el ancho exacto del buscador */
+    width: 100%;
     background: white;
     border-radius: 8px;
     box-shadow: 0 10px 30px rgba(0,0,0,0.3);
     max-height: 400px;
     overflow-y: auto;
     z-index: 2000;
-    display: none; /* Oculto hasta que el usuario escriba */
+    display: none;
     padding: 15px;
-    grid-template-columns: repeat(2, 1fr); /* Crea 2 columnas estilo Crisol */
+    grid-template-columns: repeat(2, 1fr);
     gap: 15px;
     border: 1px solid #cbd5e1;
 }
@@ -187,36 +304,25 @@ header {
     border: 1px solid #f1f5f9;
 }
 
-.item-dropdown:hover {
-    background: #f8fafc;
-    border-color: #cbd5e1;
-}
+.item-dropdown:hover { background: #f8fafc; border-color: #cbd5e1; }
 
-.img-dropdown {
-    width: 45px;
-    height: 65px;
-    object-fit: cover;
-    border-radius: 4px;
-}
+.img-dropdown { width: 45px; height: 65px; object-fit: cover; border-radius: 4px; }
 
-.info-dropdown {
-    display: flex;
-    flex-direction: column;
-}
+.info-dropdown { display: flex; flex-direction: column; }
 
 .titulo-dropdown {
     font-size: 13px;
     font-weight: bold;
     margin-bottom: 5px;
     display: -webkit-box;
-    -webkit-line-clamp: 2; /* Mantiene soporte para navegadores antiguos */
-    line-clamp: 2;         /* <-- ¡ESTA ES LA SOLUCIÓN! El estándar moderno */
+    -webkit-line-clamp: 2;
+    line-clamp: 2;
     -webkit-box-orient: vertical;
     overflow: hidden;
 }
 
 .precio-dropdown {
     font-size: 14px;
-    color: #f97316;
+    color: #002277; /* Tu azul principal */
     font-weight: 900;
 }

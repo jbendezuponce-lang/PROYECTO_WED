@@ -107,8 +107,8 @@ async function agregarAlCarrito(idLibro) {
     const usuarioId = localStorage.getItem('usuario_id');
     const usuarioRol = localStorage.getItem('usuario_rol');
 
-    if (!usuarioId || usuarioRol !== 'Cliente') {
-        alert("Debes iniciar sesión como Cliente para usar el carrito.");
+    if (!usuarioId || usuarioRol !== 'CLIENTE') {
+        alert("Debes iniciar sesión como CLIENTE para usar el carrito.");
         const prefijo = window.location.pathname.includes('/detalle/') || window.location.pathname.includes('/Novedades/') ? '../' : '';
         window.location.href = prefijo + 'login/index.html';
         return;
@@ -132,8 +132,8 @@ async function agregarVariosAlCarrito(idLibro) {
     const usuarioId = localStorage.getItem('usuario_id');
     const usuarioRol = localStorage.getItem('usuario_rol');
 
-    if (!usuarioId || usuarioRol !== 'Cliente') {
-        alert("Debes iniciar sesión como Cliente para usar el carrito.");
+    if (!usuarioId || usuarioRol !== 'CLIENTE') {
+        alert("Debes iniciar sesión como CLIENTE para usar el carrito.");
         const prefijo = window.location.pathname.includes('/detalle/') ? '../' : '';
         window.location.href = prefijo + 'login/index.html';
         return;

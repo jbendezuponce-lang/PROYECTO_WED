@@ -67,8 +67,8 @@ async function cargarDetalleLibro() {
 
                     <div class="detalle-container" style="margin-top: 20px; display: block; padding-top: 10px;">
                         <div class="tabs">
-                            <button class="tab-btn activo" onclick="cambiarTab('resena')">Reseña</button>
-                            <button class="tab-btn" onclick="cambiarTab('multimedia')">Detalles Multimedia</button>
+                            <button class="tab-btn activo" onclick="cambiarTab('resena', event)">Reseña</button>
+                            <button class="tab-btn" onclick="cambiarTab('multimedia', event)">Detalles Multimedia</button>
                         </div>
                         <div id="tab-resena" class="tab-contenido activo">
                             <h3>Descripción del Libro</h3>
@@ -86,18 +86,18 @@ async function cargarDetalleLibro() {
     }
 }
 
-function cambiarTab(tabId) {
+function cambiarTab(tabId, e) {
     document.querySelectorAll('.tab-btn').forEach(btn => btn.classList.remove('activo'));
     document.querySelectorAll('.tab-contenido').forEach(tab => tab.classList.remove('activo'));
 
-    event.target.classList.add('activo');
+    e.target.classList.add('activo');
     document.getElementById('tab-' + tabId).classList.add('activo');
 }
 
 async function agregarVariosAlCarrito(idLibro) {
     const usuarioId = localStorage.getItem('usuario_id');
     if (!usuarioId) {
-        alert("Debes iniciar sesión como Cliente para usar el carrito.");
+        alert("Debes iniciar sesión como CLIENTE para usar el carrito.");
         window.location.href = '../login/index.html';
         return;
     }
@@ -167,119 +167,6 @@ document.addEventListener('DOMContentLoaded', () => {
 function cerrarSesion() {
     localStorage.clear();
     window.location.reload();
-}
-
-async function cargarLibros() {
-    try {
-        // 1. Verificamos si en la URL hay una búsqueda (ej. index.html?q=ili)
-        const parametrosURL = new URLSearchParams(window.location.search);
-        const queryBusqueda = parametrosURL.get('q');
-
-        let urlBackend = 'http://localhost:8080/api/libros';
-
-        // 2. Si hay búsqueda, cambiamos la ruta y el título de la página
-        if (queryBusqueda) {
-            urlBackend = `http://localhost:8080/api/libros/buscar?q=${encodeURIComponent(queryBusqueda)}`;
-
-            // Cambiamos el título para que el usuario sepa qué buscó
-            const tituloSeccion = document.querySelector('.seccion-titulo');
-            if (tituloSeccion) {
-                // Aplicamos flexbox para que el SVG y el texto queden perfectamente alineados
-                tituloSeccion.style.display = 'flex';
-                tituloSeccion.style.alignItems = 'center';
-                tituloSeccion.style.justifyContent = 'center'; // Centrado en la pantalla
-                tituloSeccion.style.gap = '10px';
-                
-                // Nuevo SVG profesional en lugar del emoji
-                tituloSeccion.innerHTML = `
-                    <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#f97316" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                        <circle cx="11" cy="11" r="8"></circle>
-                        <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
-                    </svg>
-                    Resultados para: <span style="color:#f97316;">"${queryBusqueda}"</span>
-                `;
-            }
-
-            // Ocultamos el Banner de promociones para dejar espacio a los resultados
-            const banner = document.querySelector('.banner-contenedor');
-            if (banner) banner.style.display = 'none';
-        }
-
-        // 3. Pedimos los libros a Java
-        const respuesta = await fetch(urlBackend);
-        const libros = await respuesta.json();
-
-        const contenedor = document.getElementById('contenedor-libros');
-        contenedor.innerHTML = ''; // Borramos el texto de "Cargando..."
-
-        // 4. ¿Qué pasa si no hay resultados?
-        if (libros.length === 0) {
-            contenedor.innerHTML = `
-                        <div style="grid-column: 1 / -1; text-align: center; padding: 50px;">
-                            <svg width="60" height="60" viewBox="0 0 24 24" fill="none" stroke="#94a3b8" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" style="margin-bottom:15px;"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line><line x1="8" y1="11" x2="14" y2="11"></line></svg>
-                            <h3 style="color: #334155;">No encontramos resultados para "${queryBusqueda}"</h3>
-                            <p style="color: #64748b;">Intenta buscando con otra palabra clave o revisa la ortografía.</p>
-                            <button onclick="window.location.href='index.html'" class="btn-comprar" style="width: auto; padding: 10px 20px; display: inline-block; margin-top:15px;">Volver a la tienda</button>
-                        </div>`;
-            return;
-        }
-
-        // 5. Dibujamos los libros que encontramos
-        libros.forEach(libro => {
-            const tarjeta = document.createElement('div');
-            tarjeta.classList.add('tarjeta-libro');
-
-            // Etiquetas (Nuevo/Destacado)
-            let etiquetaHtml = '';
-            if (libro.nuevo) {
-                etiquetaHtml = '<span class="etiqueta">Nuevo</span>';
-            } else if (libro.destacado) {
-                etiquetaHtml = '<span class="etiqueta">Destacado</span>';
-            }
-
-            // Promociones
-            let precioMostrar = libro.precio.toFixed(2);
-            let precioTachadoHtml = '';
-
-            if (libro.promocion) {
-                if (libro.promocion.tipoDescuento === 'Porcentaje') {
-                    let montoDescuento = libro.precio * (libro.promocion.valor / 100);
-                    precioMostrar = (libro.precio - montoDescuento).toFixed(2);
-                    precioTachadoHtml = `<div class="precioreg">S/ ${libro.precio.toFixed(2)}</div>`;
-                    etiquetaHtml = `<span class="etiqueta" style="background-color: #eab308;">-${libro.promocion.valor}% DCTO</span>`;
-                }
-                else if (libro.promocion.tipoDescuento === '2x1') {
-                    precioTachadoHtml = `<div class="precioreg" style="text-decoration: none; color: #8b5cf6; font-weight: bold;">Promoción Especial</div>`;
-                    etiquetaHtml = `<span class="etiqueta" style="background-color: #8b5cf6;">¡2x1!</span>`;
-                }
-            }
-
-            // Stock
-            let cantidadStock = libro.stockInfo ? libro.stockInfo.cantidadDisponible : 0;
-            let textoStock = cantidadStock > 0 ? `<span style="color: green; font-size: 13px;">Stock: ${cantidadStock} disponibles</span>` : `<span style="color: red; font-size: 13px;">Agotado</span>`;
-
-            // Armamos la tarjeta
-            tarjeta.innerHTML = `
-                        ${etiquetaHtml}
-                        <a href="detalle/index.html?id=${libro.id}" style="text-decoration: none; color: inherit;">
-                            <img src="${libro.portada}" class="portada-libro" alt="${libro.titulo}" style="cursor:pointer;">
-                            <div class="titulo-libro">${libro.titulo}</div>
-                        </a>
-                        ${textoStock}
-                        <div class="precio">S/ ${precioMostrar}</div>
-                        ${precioTachadoHtml}
-                        <button onclick="agregarAlCarrito(${libro.id})" class="btn-comprar" ${cantidadStock === 0 ? 'disabled style="background-color: gray;"' : ''}>
-                            ${cantidadStock === 0 ? 'Sin Stock' : 'Agregar al Carrito'}
-                        </button>
-                    `;
-
-            contenedor.appendChild(tarjeta);
-        });
-
-    } catch (error) {
-        console.error('Error al conectar con el backend:', error);
-        document.getElementById('contenedor-libros').innerHTML = '<p>Error al cargar el catálogo.</p>';
-    }
 }
 
 // ==========================================

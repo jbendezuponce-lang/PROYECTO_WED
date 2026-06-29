@@ -5,9 +5,9 @@ async function agregarAlCarrito(idLibro) {
     const usuarioId = localStorage.getItem('usuario_id');
     const usuarioRol = localStorage.getItem('usuario_rol');
 
-    // CONTROL DE ACCESO: Solo si ha iniciado sesión como Cliente
-    if (!usuarioId || usuarioRol !== 'Cliente') {
-        alert("¡Acceso restringido! Debes iniciar sesión con una cuenta de Cliente para usar el carrito.");
+    // CONTROL DE ACCESO: Solo si ha iniciado sesión como CLIENTE
+    if (!usuarioId || usuarioRol !== 'CLIENTE') {
+        alert("¡Acceso restringido! Debes iniciar sesión con una cuenta de CLIENTE para usar el carrito.");
         window.location.href = '../login/index.html'; // Ruta fija hacia atrás
         return;
     }
