@@ -112,9 +112,6 @@ async function cargarLibrosJuveniles() {
                 `;
             }
             
-            // Ocultamos el Banner de promociones para dejar espacio a los resultados
-            const banner = document.querySelector('.banner-contenedor');
-            if (banner) banner.style.display = 'none';
         }
 
         // 3. Pedimos los libros a Java

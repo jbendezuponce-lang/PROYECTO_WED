@@ -9,7 +9,7 @@ body {
 .logo,
 .acciones {
     display: flex;
-    vertical-align: center;
+    align-items: center;
     margin: 0 20px;
 }
 
@@ -108,183 +108,6 @@ nav ul li a:hover {
     color: #f97316;
 }
 
-/*BANNER*/
-.main {
-    max-width: 1200px;
-    margin: 30px auto;
-    padding: 0;
-}
-
-.banner-contenedor {
-    width: 100%;
-    overflow: hidden;
-    box-shadow: 0 10px 25px rgba(0, 0, 0, 0.1);
-    margin-bottom: 50px;
-}
-
-.banner-contenedor2 {
-    display: none;
-}
-
-.slider {
-    display: flex;
-    width: 300%;
-    animation: mover 15s infinite alternate ease-in-out;
-}
-
-.slider a {
-    width: 33.3333%;
-    display: block;
-}
-
-.slider a img {
-    width: 100%;
-    height: auto;
-    display: block;
-}
-
-@keyframes mover {
-    0%, 25% { margin-left: 0; }
-    45%, 70% { margin-left: -100%; }
-    90%, 100% { margin-left: -200%; }
-}
-
-/*LIBROS MOSTRADOS*/
-.seccion-titulo {
-    text-align: center;
-    color: #0f172a;
-    font-size: 32px;
-    margin-bottom: 30px;
-}
-
-.grid-libros {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 25px;
-    justify-content: center;
-    width: 100%;
-}
-
-.tarjeta-libro {
-    background: #ffffff;
-    padding: 25px 20px;
-    text-align: center;
-    border-radius: 15px;
-    box-shadow: 0 5px 15px rgba(0, 0, 0, 0.05);
-    flex: 1 1 calc(50% - 25px);
-    min-width: 220px;
-    max-width: 280px;
-    box-sizing: border-box;
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    position: relative;
-    transition: transform 0.3s ease, box-shadow 0.3s ease;
-}
-
-.tarjeta-libro:hover {
-    transform: translateY(-10px);
-    box-shadow: 0 15px 30px rgba(0, 0, 0, 0.1);
-}
-
-.etiqueta {
-    position: absolute;
-    top: 15px;
-    right: 15px;
-    background: #ef4444;
-    color: white;
-    padding: 5px 10px;
-    border-radius: 20px;
-    font-size: 12px;
-    font-weight: bold;
-}
-
-.portada-libro {
-    width: 160px;
-    height: 240px;
-    object-fit: cover;
-    border-radius: 8px;
-    box-shadow: 5px 5px 15px rgba(0, 0, 0, 0.2);
-    margin-bottom: 20px;
-}
-
-.titulo-libro {
-    font-weight: 700;
-    font-size: 17px;
-    height: 50px;
-    color: #1e293b;
-    overflow: hidden; /* Agregado para que no desborde si el título es largo */
-}
-
-.autor {
-    font-size: 13px;
-    color: #64748b;
-    margin-bottom: 10px;
-    display: block;
-}
-
-.precio {
-    color: #f97316;
-    font-size: 22px;
-    font-weight: 900;
-    margin-bottom: 15px;
-}
-
-.precioreg {
-    color: #94a3b8;
-    font-size: 15px;
-    text-decoration: line-through;
-    margin-bottom: 2px;
-}
-
-.btn-comprar {
-    margin-top: auto;
-    display: block;
-    width: 90%;
-    background: #f97316;
-    color: #ffffff;
-    padding: 12px;
-    text-align: center;
-    text-decoration: none;
-    font-weight: bold;
-    border-radius: 25px;
-    transition: 0.3s;
-    border: none;
-    cursor: pointer;
-}
-
-.btn-comprar:hover {
-    background: #cd5302;
-    transform: scale(1.05);
-}
-
-.seccion-multimedia {
-    display: flex;
-    gap: 30px;
-    margin-bottom: 50px;
-}
-
-.card-multi {
-    background: white;
-    padding: 30px;
-    border-radius: 15px;
-    width: 50%;
-    text-align: center;
-    box-shadow: 0 5px 15px rgba(0, 0, 0, 0.05);
-}
-
-.card-multi h3 {
-    margin-bottom: 15px;
-    color: #0f172a;
-}
-
-.card-multi audio,
-.card-multi video {
-    width: 100%;
-    border-radius: 10px;
-    margin-top: 15px;
-}
-
 .menu-icon {
     display: none;
     font-size: 18px;
@@ -320,18 +143,6 @@ nav ul li a:hover {
         width: 100%;
         justify-content: space-around;
         margin: 0;
-    }
-
-    .banner-contenedor {
-        display: none;
-    }
-
-    .banner-contenedor2 {
-        display: block;
-        width: 100%;
-        overflow: hidden;
-        box-shadow: 0 10px 25px rgba(0, 0, 0, 0.1);
-        margin-bottom: 50px;
     }
 
     .acciones a {
@@ -378,106 +189,6 @@ nav ul li a:hover {
         max-height: 500px;
     }
 
-    .grid-libros {
-        gap: 15px;
-    }
-
-    .tarjeta-libro {
-        flex: 1 1 calc(100% - 15px);
-        max-width: 70%;
-    }
-
-    .seccion-multimedia {
-        flex-direction: column;
-        gap: 20px;
-    }
-
-    .card-multi {
-        width: 100%;
-        box-sizing: border-box;
-    }
-}
-
-footer {
-    background-color: #1e293b; 
-    color: #f8fafc;
-    padding: 50px 20px 20px;
-    margin-top: 60px;
-    font-family: Arial, sans-serif;
-}
-
-.footer-contenedor {
-    display: flex;
-    flex-wrap: wrap;
-    justify-content: space-between;
-    max-width: 1200px;
-    margin: 0 auto;
-    gap: 30px;
-}
-
-.footer-seccion {
-    flex: 1 1 250px;
-    margin-bottom: 20px;
-}
-
-.footer-seccion h3 {
-    color: #f97316; 
-    font-size: 18px;
-    margin-bottom: 15px;
-    text-transform: uppercase;
-    letter-spacing: 1px;
-}
-
-.footer-seccion p {
-    line-height: 1.6;
-    font-size: 14px;
-    color: #cbd5e1;
-    margin-bottom: 10px;
-}
-
-.redes-iconos {
-    display: flex;
-    gap: 15px;
-    margin-top: 15px;
-}
-
-.redes-iconos a {
-    color: #cbd5e1;
-    transition: color 0.3s ease, transform 0.3s ease;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-}
-
-.redes-iconos a:hover {
-    color: #f97316;
-    transform: translateY(-5px); 
-}
-
-.footer-bottom {
-    text-align: center;
-    border-top: 1px solid #334155;
-    padding-top: 20px;
-    margin-top: 20px;
-    font-size: 13px;
-    color: #94a3b8;
-}
-
-@media (max-width: 768px) {
-    .footer-contenedor {
-        flex-direction: column;
-        text-align: center;
-        gap: 40px; 
-    }
-
-    .footer-seccion {
-        flex: 1 1 auto; 
-        margin-bottom: 0; 
-    }
-    
-    .redes-iconos {
-        justify-content: center;
-    }
 }
 
 /* =========================================
@@ -598,12 +309,12 @@ footer {
     border-radius: 15px;
     box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
     text-align: center;
-    animation-name: mover;
+    animation-name: aparecerLogin;
     animation-duration: 2s;
     animation-fill-mode: forwards;
 }
 
-@keyframes mover {
+@keyframes aparecerLogin {
     from {
         opacity: 0;
         transform: translateY(-10%);
@@ -633,25 +344,22 @@ footer {
     color: #475569;
 }
 
-.form-grupo input,
-.form-grupo select {
+.form-grupo input {
     margin: auto;
     width: 100%;
-    box-sizing: border-box; /* Evita que el padding haga que el campo se salga de su contenedor */
+    box-sizing: border-box;
     padding: 12px;
     border: 1px solid #cbd5e1;
     border-radius: 8px;
     outline: none;
     transition: border-color 0.3s ease, box-shadow 0.3s ease;
-    font-family: Arial, sans-serif; /* Unifica la fuente */
+    font-family: Arial, sans-serif;
     font-size: 14px;
-    color: #475569; /* Mismo color de texto que las etiquetas */
+    color: #475569;
     background-color: #ffffff;
-    cursor: pointer; /* Cambia el cursor a una manito al pasar sobre el select */
 }
 
-.form-grupo input:focus,
-.form-grupo select:focus {
+.form-grupo input:focus {
     border-color: #f97316;
     box-shadow: 0 0 5px rgba(249, 115, 22, 0.2); /* Un ligero resplandor naranja muy moderno */
 }
