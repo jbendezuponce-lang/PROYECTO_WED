@@ -1,11 +1,13 @@
 <!DOCTYPE html>
 <html lang="es">
+
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Librería Arkham - Tu Carrito</title>
     <link rel="stylesheet" href="estilos.css">
 </head>
+
 <body>
     <header>
         <div class="logo">
@@ -14,9 +16,10 @@
         </div>
 
         <form class="buscador" onsubmit="event.preventDefault(); ejecutarBusqueda();">
-            <input type="text" id="input-busqueda" placeholder="Buscar por título, autor o palabra clave..." oninput="buscarEnTiempoReal()">
+            <input type="text" id="input-busqueda" placeholder="Buscar por título, autor o palabra clave..."
+                oninput="buscarEnTiempoReal()">
             <button type="button" onclick="ejecutarBusqueda()">Buscar</button>
-            
+
             <div id="dropdown-resultados" class="dropdown-resultados"></div>
         </form>
 
@@ -65,11 +68,17 @@
     </nav>
 
     <main class="carrito-wrapper">
-        <h2 style="display: flex; align-items: center; gap: 10px; color: #334155; border-bottom: 2px solid #f1f5f9; padding-bottom: 10px;">
-            <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="21" r="1"></circle><circle cx="20" cy="21" r="1"></circle><path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6"></path></svg>
+        <h2
+            style="display: flex; align-items: center; gap: 10px; color: #334155; border-bottom: 2px solid #f1f5f9; padding-bottom: 10px;">
+            <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                stroke-linecap="round" stroke-linejoin="round">
+                <circle cx="9" cy="21" r="1"></circle>
+                <circle cx="20" cy="21" r="1"></circle>
+                <path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6"></path>
+            </svg>
             Tu Carrito de Compras
         </h2>
-        
+
         <table class="tabla-items">
             <thead>
                 <tr>
@@ -78,16 +87,18 @@
                     <th>Precio</th>
                     <th>Cantidad</th>
                     <th>Subtotal</th>
-                    <th>Acciones</th> 
+                    <th>Acciones</th>
                 </tr>
             </thead>
             <tbody id="lista-carrito">
-                <tr><td colspan="6" style="text-align: center;">Cargando tus artículos seleccionados...</td></tr>
+                <tr>
+                    <td colspan="6" style="text-align: center;">Cargando tus artículos seleccionados...</td>
+                </tr>
             </tbody>
         </table>
 
         <div class="resumen-total" id="total-carrito">Total: S/ 0.00</div>
-        
+
         <div style="text-align: right;">
             <button class="btn-checkout" id="btn-comprar" onclick="procesarCompra()">Confirmar Compra</button>
         </div>
@@ -95,4 +106,5 @@
 
     <script src="script.js"></script>
 </body>
+
 </html>

@@ -1,11 +1,13 @@
 <!DOCTYPE html>
 <html lang="en">
+
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Librería Arkham Login</title>
     <link rel="stylesheet" href="estilos.css">
 </head>
+
 <body>
     <header>
         <div class="logo">
@@ -14,9 +16,10 @@
         </div>
 
         <form class="buscador" onsubmit="event.preventDefault(); ejecutarBusqueda();">
-            <input type="text" id="input-busqueda" placeholder="Buscar por título, autor o palabra clave..." oninput="buscarEnTiempoReal()">
+            <input type="text" id="input-busqueda" placeholder="Buscar por título, autor o palabra clave..."
+                oninput="buscarEnTiempoReal()">
             <button type="button" onclick="ejecutarBusqueda()">Buscar</button>
-            
+
             <div id="dropdown-resultados" class="dropdown-resultados"></div>
         </form>
 
@@ -63,7 +66,7 @@
             <li><a href="../juvenil/index.html">Juvenil</a></li>
         </ul>
     </nav>
-     <div class="login-container">
+    <div class="login-container">
         <h2>Bienvenido de nuevo</h2>
         <form action="#" method="POST" id="form-login">
             <div class="form-grupo">
@@ -77,7 +80,7 @@
             </div>
 
             <button type="submit" class="btn-login">Ingresar a mi cuenta</button>
-            
+
             <div id="mensaje-login" style="margin-top:15px; font-weight:bold;"></div>
 
         </form>
@@ -85,8 +88,9 @@
         <br>
         <p style="color: #64748b; font-size: 14px;">¿No tienes una cuenta? <a href="../registro/index.html"
                 style="color: #f97316; font-weight: bold;">Regístrate aquí</a></p>
-    </main> 
-    
-    <script src="script.js"></script>
+        </main>
+
+        <script src="script.js"></script>
 </body>
+
 </html>

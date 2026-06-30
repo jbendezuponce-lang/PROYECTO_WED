@@ -9,7 +9,7 @@ body {
 .logo,
 .acciones {
     display: flex;
-    align-items: center;
+    vertical-align: center;
     margin: 0 20px;
 }
 
@@ -55,7 +55,8 @@ header {
 .buscador {
     display: flex;
     width: 45%;
-    position: relative; /* Agregado para el buscador predictivo */
+    position: relative;
+    /* Agregado para el buscador predictivo */
 }
 
 .buscador input {
@@ -201,14 +202,19 @@ nav ul li a:hover {
 
 @media (max-width: 768px) {
     .texto-icono {
-        display: block; /* Volvemos a mostrar los nombres */
-        font-size: 11px; /* Letra un poco más pequeña para que encajen perfecto */
+        display: block;
+        /* Volvemos a mostrar los nombres */
+        font-size: 11px;
+        /* Letra un poco más pequeña para que encajen perfecto */
         margin-top: 4px;
     }
 
-    .acciones a, .menu-usuario-sesion a, .perfil-usuario {
+    .acciones a,
+    .menu-usuario-sesion a,
+    .perfil-usuario {
         display: flex;
-        flex-direction: column; /* Coloca el ícono arriba y el texto abajo */
+        flex-direction: column;
+        /* Coloca el ícono arriba y el texto abajo */
         align-items: center;
         justify-content: center;
         gap: 2px;
@@ -222,7 +228,7 @@ nav ul li a:hover {
     width: 100%;
     background: white;
     border-radius: 8px;
-    box-shadow: 0 10px 30px rgba(0,0,0,0.3);
+    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
     max-height: 400px;
     overflow-y: auto;
     z-index: 2000;
@@ -285,7 +291,8 @@ nav ul li a:hover {
     gap: 20px;
 }
 
-.menu-usuario-sesion a, .perfil-usuario {
+.menu-usuario-sesion a,
+.perfil-usuario {
     display: flex;
     align-items: center;
     gap: 6px;
@@ -297,8 +304,13 @@ nav ul li a:hover {
     cursor: pointer;
 }
 
-.btn-admin { color: #ef4444 !important; }
-.btn-salir { color: #f97316 !important; }
+.btn-admin {
+    color: #ef4444 !important;
+}
+
+.btn-salir {
+    color: #f97316 !important;
+}
 
 /* Login */
 .login-container {
@@ -357,11 +369,13 @@ nav ul li a:hover {
     font-size: 14px;
     color: #475569;
     background-color: #ffffff;
+
 }
 
 .form-grupo input:focus {
     border-color: #f97316;
-    box-shadow: 0 0 5px rgba(249, 115, 22, 0.2); /* Un ligero resplandor naranja muy moderno */
+    box-shadow: 0 0 5px rgba(249, 115, 22, 0.2);
+    /* Un ligero resplandor naranja muy moderno */
 }
 
 .btn-login {

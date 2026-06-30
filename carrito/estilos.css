@@ -6,16 +6,12 @@ html {
     box-sizing: border-box;
 }
 
-*, *:before, *:after {
+*,
+*:before,
+*:after {
     box-sizing: inherit;
 }
 
-body {
-    font-family: Arial, sans-serif;
-    margin: 0;
-    padding: 0;
-    background-color: #f8fafc;
-}
 
 /* =========================================
    ESTILOS ESPECÍFICOS: CARRITO DE COMPRAS (MODERNO)
@@ -26,13 +22,20 @@ body {
     margin: 30px auto;
     background: white;
     border-radius: 12px;
-    box-shadow: 0 4px 20px rgba(0,0,0,0.05);
+    box-shadow: 0 4px 20px rgba(0, 0, 0, 0.05);
     animation: mover 0.8s ease-out forwards;
 }
 
 @keyframes mover {
-    from { opacity: 0; transform: translateY(-20px); }
-    to { opacity: 1; transform: translateY(0); }
+    from {
+        opacity: 0;
+        transform: translateY(-20px);
+    }
+
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
 }
 
 /* Transformamos la tabla en Flexbox para que sea responsive */
@@ -42,7 +45,8 @@ body {
 }
 
 .tabla-items thead {
-    display: none; /* Ocultamos la cabecera en móvil, la mostramos en PC */
+    display: none;
+    /* Ocultamos la cabecera en móvil, la mostramos en PC */
 }
 
 .tabla-items tbody {
@@ -61,12 +65,12 @@ body {
     background: #ffffff;
     border: 1px solid #e2e8f0;
     border-radius: 10px;
-    box-shadow: 0 2px 5px rgba(0,0,0,0.02);
+    box-shadow: 0 2px 5px rgba(0, 0, 0, 0.02);
     transition: 0.3s;
 }
 
 .tabla-items tr:hover {
-    box-shadow: 0 5px 15px rgba(0,0,0,0.05);
+    box-shadow: 0 5px 15px rgba(0, 0, 0, 0.05);
     border-color: #cbd5e1;
 }
 
@@ -87,7 +91,7 @@ body {
     height: 110px;
     object-fit: cover;
     border-radius: 6px;
-    box-shadow: 2px 2px 8px rgba(0,0,0,0.1);
+    box-shadow: 2px 2px 8px rgba(0, 0, 0, 0.1);
 }
 
 /* 2. Título del libro */
@@ -148,7 +152,10 @@ body {
     transition: 0.2s;
 }
 
-.btn-borrar:hover { background-color: #dc2626; transform: scale(1.05); }
+.btn-borrar:hover {
+    background-color: #dc2626;
+    transform: scale(1.05);
+}
 
 /* Resumen Total */
 .resumen-total {
@@ -175,22 +182,36 @@ body {
     box-shadow: 0 4px 10px rgba(249, 115, 22, 0.3);
 }
 
-.btn-checkout:hover { 
-    background-color: #ea580c; 
+.btn-checkout:hover {
+    background-color: #ea580c;
     transform: translateY(-2px);
     box-shadow: 0 6px 15px rgba(234, 88, 12, 0.4);
 }
-.btn-checkout:disabled { background-color: #94a3b8; cursor: not-allowed; box-shadow: none; transform: none;}
+
+.btn-checkout:disabled {
+    background-color: #94a3b8;
+    cursor: not-allowed;
+    box-shadow: none;
+    transform: none;
+}
 
 
 /* =========================================
    ADAPTACIÓN DEL CARRITO PARA PC (Escritorio)
    ========================================= */
 @media (min-width: 769px) {
-    .tabla-items { display: table; }
-    .tabla-items thead { display: table-header-group; }
-    .tabla-items tbody { display: table-row-group; }
-    
+    .tabla-items {
+        display: table;
+    }
+
+    .tabla-items thead {
+        display: table-header-group;
+    }
+
+    .tabla-items tbody {
+        display: table-row-group;
+    }
+
     .tabla-items th {
         padding: 15px;
         border-bottom: 2px solid #e2e8f0;
@@ -220,7 +241,7 @@ body {
         vertical-align: middle;
     }
 
-    .tabla-items td:nth-child(5), 
+    .tabla-items td:nth-child(5),
     .tabla-items td:nth-child(6) {
         text-align: center;
     }
@@ -234,45 +255,79 @@ body {
         padding: 20px;
         margin: 15px;
     }
-    
+
     .tabla-items tr {
         grid-template-columns: 70px 1fr;
         grid-template-rows: auto auto auto auto;
         padding: 15px;
     }
 
-    .tabla-items td:nth-child(1) { grid-row: 1 / 5; } /* Imagen ocupa las 4 filas */
-    .img-carrito { width: 70px; height: 100px; }
-    
-    .tabla-items td:nth-child(2) { grid-column: 2; grid-row: 1; font-size: 15px; } /* Título */
-    .tabla-items td:nth-child(3) { grid-column: 2; grid-row: 2; } /* Precio */
-    .tabla-items td:nth-child(4) { grid-column: 2; grid-row: 3; } /* Cantidad */
-    
-    .tabla-items td:nth-child(5) { 
-        grid-column: 2; 
-        grid-row: 4; 
-        text-align: left; 
-        font-size: 16px; 
-    } /* Subtotal a la izquierda */
-    
-    .tabla-items td:nth-child(6) { 
-        grid-column: 1 / -1; 
-        grid-row: 5; 
-        text-align: center; 
+    .tabla-items td:nth-child(1) {
+        grid-row: 1 / 5;
+    }
+
+    /* Imagen ocupa las 4 filas */
+    .img-carrito {
+        width: 70px;
+        height: 100px;
+    }
+
+    .tabla-items td:nth-child(2) {
+        grid-column: 2;
+        grid-row: 1;
+        font-size: 15px;
+    }
+
+    /* Título */
+    .tabla-items td:nth-child(3) {
+        grid-column: 2;
+        grid-row: 2;
+    }
+
+    /* Precio */
+    .tabla-items td:nth-child(4) {
+        grid-column: 2;
+        grid-row: 3;
+    }
+
+    /* Cantidad */
+
+    .tabla-items td:nth-child(5) {
+        grid-column: 2;
+        grid-row: 4;
+        text-align: left;
+        font-size: 16px;
+    }
+
+    /* Subtotal a la izquierda */
+
+    .tabla-items td:nth-child(6) {
+        grid-column: 1 / -1;
+        grid-row: 5;
+        text-align: center;
         margin-top: 10px;
         border-top: 1px solid #f1f5f9;
         padding-top: 10px;
-    } /* Botón borrar centrado abajo */
+    }
 
-    .btn-borrar { width: 100%; }
-    .btn-checkout { width: 100%; }
+    /* Botón borrar centrado abajo */
+
+    .btn-borrar {
+        width: 100%;
+    }
+
+    .btn-checkout {
+        width: 100%;
+    }
 }
 
 
 /* =========================================
    DROPDOWN DEL BUSCADOR PREDICTIVO
    ========================================= */
-.buscador { position: relative; }
+.buscador {
+    position: relative;
+}
 
 .dropdown-resultados {
     position: absolute;
@@ -281,7 +336,7 @@ body {
     width: 100%;
     background: white;
     border-radius: 8px;
-    box-shadow: 0 10px 30px rgba(0,0,0,0.3);
+    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
     max-height: 400px;
     overflow-y: auto;
     z-index: 2000;
@@ -304,11 +359,22 @@ body {
     border: 1px solid #f1f5f9;
 }
 
-.item-dropdown:hover { background: #f8fafc; border-color: #cbd5e1; }
+.item-dropdown:hover {
+    background: #f8fafc;
+    border-color: #cbd5e1;
+}
 
-.img-dropdown { width: 45px; height: 65px; object-fit: cover; border-radius: 4px; }
+.img-dropdown {
+    width: 45px;
+    height: 65px;
+    object-fit: cover;
+    border-radius: 4px;
+}
 
-.info-dropdown { display: flex; flex-direction: column; }
+.info-dropdown {
+    display: flex;
+    flex-direction: column;
+}
 
 .titulo-dropdown {
     font-size: 13px;
@@ -323,6 +389,321 @@ body {
 
 .precio-dropdown {
     font-size: 14px;
-    color: #002277; /* Tu azul principal */
+    color: #002277;
     font-weight: 900;
+}
+
+/* =========================================
+   HEADER Y NAVEGACIÓN
+   ========================================= */
+body {
+    font-family: Arial, sans-serif;
+    margin: 0;
+    padding: 0;
+    background-color: #f5f5f5;
+}
+
+.logo,
+.acciones {
+    display: flex;
+    vertical-align: center;
+    margin: 0 20px;
+}
+
+/* Unificamos el diseño de todos los botones del header (Favoritos, Carrito, Perfil) */
+.acciones a,
+.perfil-usuario {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    /* Separación perfecta entre ícono y texto */
+    text-decoration: none;
+    color: white;
+    margin-left: 15px;
+    font-weight: bold;
+    font-size: 14px !important;
+    /* Mismo tamaño de letra para todos */
+    transition: 0.3s;
+}
+
+/* Forzamos que todos los íconos midan exactamente lo mismo y quitamos el truco que los desalineaba */
+.acciones a svg,
+.perfil-usuario svg {
+    transform: none !important;
+    width: 20px !important;
+    height: 20px !important;
+}
+
+.logo a {
+    font-size: 25px;
+    margin: 0;
+    color: #ffffff;
+    text-decoration: none;
+    font-weight: bold;
+    transition: 0.3s;
+    transform: translateY(10px) translateX(10px);
+}
+
+.logo img {
+    height: 50px;
+    width: 50px;
+    margin: 0px;
+}
+
+header {
+    background: linear-gradient(90deg, #0f172a 0%, #1e293b 100%);
+    padding: 15px 50px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    position: sticky;
+    top: 0;
+    z-index: 1000;
+    box-shadow: 0 4px 15px rgba(0, 0, 0, 0.2);
+}
+
+.buscador {
+    display: flex;
+    width: 45%;
+    position: relative;
+}
+
+.buscador input {
+    width: 100%;
+    padding: 12px 20px;
+    border: none;
+    border-radius: 30px 0 0 30px;
+    outline: none;
+    font-size: 14px;
+}
+
+.buscador button {
+    padding: 12px 25px;
+    background-color: #f97316;
+    color: white;
+    border: none;
+    border-radius: 0 30px 30px 0;
+    cursor: pointer;
+    font-weight: bold;
+    transition: 0.3s;
+}
+
+.buscador button:hover {
+    background-color: #ea580c;
+}
+
+nav {
+    background-color: #ffffff;
+    border-bottom: 2px solid #ddd;
+    padding: 10px 0;
+}
+
+nav ul {
+    list-style-type: none;
+    margin: 0;
+    padding: 0;
+    display: flex;
+    justify-content: center;
+    gap: 40px;
+}
+
+nav ul li a {
+    text-decoration: none;
+    color: #002277;
+    font-weight: bold;
+    transition: color 0.3s ease;
+}
+
+nav ul li a:hover {
+    color: #f97316;
+}
+
+.menu-icon {
+    display: none;
+    font-size: 18px;
+    font-weight: bold;
+    color: #002277;
+    background-color: #f9f7f7;
+    padding: 12px 20px;
+    cursor: pointer;
+    text-align: center;
+    text-transform: uppercase;
+}
+
+#menu-alternado {
+    display: none;
+}
+
+/* =========================================
+   HEADER ADAPTATIVO PARA MÓVIL
+   ========================================= */
+@media (max-width: 768px) {
+    header {
+        flex-direction: column;
+        padding: 15px 20px;
+        gap: 15px;
+    }
+
+    .logo {
+        margin: 0;
+    }
+
+    .buscador {
+        width: 100%;
+    }
+
+    .acciones {
+        width: 100%;
+        justify-content: space-around;
+        margin: 0;
+    }
+
+    .acciones a {
+        margin-left: 0;
+        font-size: 14px;
+        display: flex;
+        align-items: center;
+    }
+
+    nav {
+        padding: 0;
+    }
+
+    .menu-icon {
+        display: block;
+        border-bottom: 0px solid #eee;
+    }
+
+    nav ul {
+        flex-direction: column;
+        gap: 0;
+        width: 100%;
+        background-color: #ffffff;
+        max-height: 0;
+        overflow: hidden;
+        transition: max-height 0.5s ease-in-out;
+    }
+
+    nav ul li {
+        text-align: center;
+        border-bottom: 0px solid #f0f0f0;
+    }
+
+    nav ul li a {
+        display: block;
+        padding: 14px 0;
+        width: 100%;
+        font-size: 17px;
+        line-height: 1;
+        border-radius: 10px;
+    }
+
+    #menu-alternado:checked~ul {
+        max-height: 500px;
+    }
+}
+
+
+/* =========================================
+   CLASES OCULTAS PARA EL JAVASCRIPT
+   ========================================= */
+.texto-icono {
+    display: inline;
+}
+
+@media (max-width: 768px) {
+    .texto-icono {
+        display: block;
+        font-size: 11px;
+        margin-top: 4px;
+    }
+
+    .acciones a,
+    .menu-usuario-sesion a,
+    .perfil-usuario {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        gap: 2px;
+    }
+}
+
+.menu-usuario-sesion {
+    display: flex;
+    align-items: center;
+    gap: 20px;
+}
+
+.menu-usuario-sesion a,
+.perfil-usuario {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    color: #ffffff;
+    text-decoration: none;
+    font-weight: bold;
+    font-size: 14px;
+    transition: 0.3s;
+    cursor: pointer;
+}
+
+.btn-admin {
+    color: #ef4444 !important;
+}
+
+.btn-salir {
+    color: #f97316 !important;
+}
+
+/* =========================================
+   ESTILOS PARA EL MENÚ DE PERFIL DESPLEGABLE
+   ========================================= */
+.perfil-usuario-container {
+    position: relative;
+    display: flex;
+    align-items: center;
+}
+
+.dropdown-perfil {
+    position: absolute;
+    top: 150%;
+    right: 0;
+    background-color: #ffffff;
+    min-width: 160px;
+    box-shadow: 0 8px 16px rgba(0, 0, 0, 0.2);
+    border-radius: 8px;
+    border: 1px solid #e2e8f0;
+    z-index: 1001;
+    display: none;
+    /* Oculto por defecto */
+    flex-direction: column;
+    overflow: hidden;
+}
+
+/* Esta clase se añade con JS para mostrar el menú */
+.dropdown-perfil.mostrar {
+    display: flex;
+}
+
+/* Diseño de los enlaces dentro de la caja blanca (para que no hereden el color blanco del header) */
+.dropdown-perfil a {
+    color: #1e293b !important;
+    padding: 12px 16px;
+    text-decoration: none;
+    font-size: 14px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    transition: background-color 0.2s;
+    margin-left: 0 !important;
+    /* Quitamos el margen izquierdo que tienen por defecto en tu header */
+}
+
+.dropdown-perfil a:hover {
+    background-color: #f1f5f9;
+}
+
+.dropdown-perfil a.btn-salir-dropdown {
+    color: #ef4444 !important;
 }

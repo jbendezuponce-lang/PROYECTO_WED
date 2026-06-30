@@ -1,11 +1,13 @@
 <!DOCTYPE html>
 <html lang="en">
+
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Librería Arkham Novedades</title>
     <link rel="stylesheet" href="estilos.css">
 </head>
+
 <body>
     <header>
         <div class="logo">
@@ -14,9 +16,10 @@
         </div>
 
         <form class="buscador" onsubmit="event.preventDefault(); ejecutarBusqueda();">
-            <input type="text" id="input-busqueda" placeholder="Buscar por título, autor o palabra clave..." oninput="buscarEnTiempoReal()">
+            <input type="text" id="input-busqueda" placeholder="Buscar por título, autor o palabra clave..."
+                oninput="buscarEnTiempoReal()">
             <button type="button" onclick="ejecutarBusqueda()">Buscar</button>
-            
+
             <div id="dropdown-resultados" class="dropdown-resultados"></div>
         </form>
 
@@ -66,7 +69,7 @@
 
     <main>
         <h2 class="seccion-titulo">Novedades</h2>
-        
+
         <div class="grid-libros" id="contenedor-libros">
             <p>Cargando libros desde la base de datos...</p>
         </div>
@@ -76,4 +79,5 @@
     <script src="script.js"></script>
 
 </body>
+
 </html>

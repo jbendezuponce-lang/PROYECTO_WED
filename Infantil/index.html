@@ -16,9 +16,10 @@
         </div>
 
         <form class="buscador" onsubmit="event.preventDefault(); ejecutarBusqueda();">
-            <input type="text" id="input-busqueda" placeholder="Buscar por título, autor o palabra clave..." oninput="buscarEnTiempoReal()">
+            <input type="text" id="input-busqueda" placeholder="Buscar por título, autor o palabra clave..."
+                oninput="buscarEnTiempoReal()">
             <button type="button" onclick="ejecutarBusqueda()">Buscar</button>
-            
+
             <div id="dropdown-resultados" class="dropdown-resultados"></div>
         </form>
 
@@ -67,7 +68,7 @@
     </nav>
     <main>
         <h2 class="seccion-titulo">Infantil</h2>
-        
+
         <div class="grid-libros" id="contenedor-libros">
             <p>Cargando libros desde la base de datos...</p>
         </div>

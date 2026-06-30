@@ -60,17 +60,21 @@ document.addEventListener('DOMContentLoaded', () => {
         const menuUsuario = document.createElement('div');
         menuUsuario.className = 'menu-usuario-sesion';
         menuUsuario.innerHTML = `
-                    ${botonAdmin}
-                    <div class="perfil-usuario">
-                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path><circle cx="12" cy="7" r="4"></circle></svg>
+                ${botonAdmin}
+                <div class="perfil-usuario-container">
+                    <a href="#" onclick="toggleDropdownPerfil(event)" class="perfil-usuario">
+                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path><circle cx="12" cy="7" r="4"></circle></svg>
                         <span class="texto-icono">Hola, ${primerNombre}</span>
-                    </div>
-                    <a href="#" onclick="cerrarSesion()" class="btn-salir">
-                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"></path><polyline points="16 17 21 12 16 7"></polyline><line x1="21" y1="12" x2="9" y2="12"></line></svg>
-                        <span class="texto-icono">Salir</span>
                     </a>
-                `;
-
+                    
+                    <div class="dropdown-perfil" id="dropdown-menu-perfil">
+                        <a href="#" onclick="cerrarSesion()" class="btn-salir-dropdown">
+                            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"></path><polyline points="16 17 21 12 16 7"></polyline><line x1="21" y1="12" x2="9" y2="12"></line></svg>
+                            Cerrar Sesión
+                        </a>
+                    </div>
+                </div>
+            `;
         accionesDiv.appendChild(menuUsuario);
     }
 });
@@ -101,7 +105,7 @@ async function cargarLibros() {
                 tituloSeccion.style.alignItems = 'center';
                 tituloSeccion.style.justifyContent = 'center'; // Centrado en la pantalla
                 tituloSeccion.style.gap = '10px';
-                
+
                 // Nuevo SVG profesional en lugar del emoji
                 tituloSeccion.innerHTML = `
                     <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#f97316" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
@@ -276,3 +280,25 @@ function ejecutarBusqueda() {
         window.location.href = `${prefijoRuta}index.html?q=${encodeURIComponent(query)}`;
     }
 }
+
+// ==========================================
+// CONTROL DEL MENÚ DESPLEGABLE DE PERFIL
+// ==========================================
+
+function toggleDropdownPerfil(event) {
+    // Evita que el clic se propague al documento (que lo cerraría de inmediato)
+    event.stopPropagation();
+    const dropdown = document.getElementById('dropdown-menu-perfil');
+    if (dropdown) {
+        dropdown.classList.toggle('mostrar');
+    }
+}
+
+// Cerrar el menú de perfil si el usuario hace clic fuera de él
+document.addEventListener('click', (event) => {
+    const dropdown = document.getElementById('dropdown-menu-perfil');
+    // Si el dropdown existe y está visible, pero el clic no fue dentro de él
+    if (dropdown && dropdown.classList.contains('mostrar') && !event.target.closest('.perfil-usuario-container')) {
+        dropdown.classList.remove('mostrar');
+    }
+});

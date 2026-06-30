@@ -27,7 +27,7 @@ if (formRegistro) {
             if (respuesta.ok) {
                 mensajeDiv.style.color = "green";
                 mensajeDiv.textContent = data.mensaje + " Redirigiendo al login...";
-                
+
                 // Redirigimos a la carpeta login que está al mismo nivel
                 setTimeout(() => { window.location.href = '../login/index.html'; }, 2000);
             } else {
@@ -136,7 +136,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
             const primerNombre = usuarioNombre.split(' ')[0];
             let botonAdmin = '';
-            
+
             if (usuarioRol === 'Administrador') {
                 botonAdmin = `
                     <a href="../admin.html" class="btn-admin">
