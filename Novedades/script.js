@@ -1,11 +1,9 @@
-// ==========================================
-// 1. AGREGAR AL CARRITO
-// ==========================================
+// ── Novedades ─────────────────────────────────────────────────────────────────
+// Solo usuarios con rol CLIENTE pueden agregar al carrito; cualquier otro es redirigido al login.
 async function agregarAlCarrito(idLibro) {
     const usuarioId = localStorage.getItem('usuario_id');
     const usuarioRol = localStorage.getItem('usuario_rol');
 
-    // CONTROL DE ACCESO: Solo si ha iniciado sesión como CLIENTE
     if (!usuarioId || usuarioRol !== 'CLIENTE') {
         alert("¡Acceso restringido! Debes iniciar sesión con una cuenta de CLIENTE para usar el carrito.");
         window.location.href = '../login/index.html'; // Ruta fija hacia atrás
@@ -26,28 +24,23 @@ async function agregarAlCarrito(idLibro) {
     }
 }
 
-// ==========================================
-// 2. CARGAR LIBROS (GRILLA)
-// ==========================================
+// Consulta el endpoint de novedades; si hay ?q= en la URL cambia al endpoint de búsqueda.
 async function cargarLibros() {
     try {
         const parametrosURL = new URLSearchParams(window.location.search);
         const queryBusqueda = parametrosURL.get('q');
         let urlBackend = 'http://localhost:8080/api/libros/novedades';
 
-        // Si buscó algo, redirigimos la petición al buscador del backend
         if (queryBusqueda) {
             urlBackend = `http://localhost:8080/api/libros/buscar?q=${encodeURIComponent(queryBusqueda)}`;
 
             const tituloSeccion = document.querySelector('.seccion-titulo');
             if (tituloSeccion) {
-                // Aplicamos flexbox para que el SVG y el texto queden perfectamente alineados
                 tituloSeccion.style.display = 'flex';
                 tituloSeccion.style.alignItems = 'center';
                 tituloSeccion.style.justifyContent = 'center'; // Centrado en la pantalla
                 tituloSeccion.style.gap = '10px';
 
-                // Nuevo SVG profesional en lugar del emoji
                 tituloSeccion.innerHTML = `
                     <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#f97316" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                         <circle cx="11" cy="11" r="8"></circle>
@@ -105,7 +98,6 @@ async function cargarLibros() {
             let cantidadStock = libro.stockInfo ? libro.stockInfo.cantidadDisponible : 0;
             let textoStock = cantidadStock > 0 ? `<span style="color: green; font-size: 13px;">Stock: ${cantidadStock} disponibles</span>` : `<span style="color: red; font-size: 13px;">Agotado</span>`;
 
-            // Rutas estáticas '../' para salir de la carpeta Novedades
             tarjeta.innerHTML = `
                 ${etiquetaHtml}
                 <a href="../detalle/index.html?id=${libro.id}" style="text-decoration: none; color: inherit;">
@@ -128,9 +120,6 @@ async function cargarLibros() {
     }
 }
 
-// ==========================================
-// 3. BUSCADOR PREDICTIVO
-// ==========================================
 let timeoutBusqueda;
 
 async function buscarEnTiempoReal() {
@@ -160,7 +149,6 @@ async function buscarEnTiempoReal() {
 
             librosMostrar.forEach(libro => {
                 const link = document.createElement('a');
-                // Rutas estáticas '../' para salir de Novedades
                 link.href = `../detalle/index.html?id=${libro.id}`;
                 link.className = 'item-dropdown';
                 link.innerHTML = `
@@ -180,7 +168,6 @@ async function buscarEnTiempoReal() {
     }, 300);
 }
 
-// Ocultar caja al hacer clic afuera
 document.addEventListener('click', (e) => {
     if (!e.target.closest('.buscador')) {
         const dropdown = document.getElementById('dropdown-resultados');
@@ -188,7 +175,6 @@ document.addEventListener('click', (e) => {
     }
 });
 
-// Búsqueda completa (Redirige al Index Principal)
 function ejecutarBusqueda() {
     const query = document.getElementById('input-busqueda').value.trim();
     if (query !== '') {
@@ -196,9 +182,6 @@ function ejecutarBusqueda() {
     }
 }
 
-// ==========================================
-// 4. CONTROL DE SESIÓN E INICIALIZACIÓN
-// ==========================================
 function cerrarSesion() {
     localStorage.clear();
     window.location.reload();
@@ -206,7 +189,6 @@ function cerrarSesion() {
 
 document.addEventListener('DOMContentLoaded', () => {
 
-    // Solo cargamos la grilla si existe el contenedor (evita errores)
     if (document.getElementById('contenedor-libros')) {
         cargarLibros();
     }
@@ -225,20 +207,10 @@ document.addEventListener('DOMContentLoaded', () => {
             });
 
             const primerNombre = usuarioNombre.split(' ')[0];
-            let botonAdmin = '';
-
-            if (usuarioRol === 'Administrador') {
-                botonAdmin = `
-                    <a href="../admin.html" class="btn-admin">
-                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"></circle><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"></path></svg>
-                        <span class="texto-icono">Admin</span>
-                    </a>`;
-            }
 
             const menuUsuario = document.createElement('div');
             menuUsuario.className = 'menu-usuario-sesion';
             menuUsuario.innerHTML = `
-                ${botonAdmin}
                 <div class="perfil-usuario-container">
                     <a href="#" onclick="toggleDropdownPerfil(event)" class="perfil-usuario">
                         <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path><circle cx="12" cy="7" r="4"></circle></svg>
@@ -258,12 +230,7 @@ document.addEventListener('DOMContentLoaded', () => {
     }
 });
 
-// ==========================================
-// CONTROL DEL MENÚ DESPLEGABLE DE PERFIL
-// ==========================================
-
 function toggleDropdownPerfil(event) {
-    // Evita que el clic se propague al documento (que lo cerraría de inmediato)
     event.stopPropagation();
     const dropdown = document.getElementById('dropdown-menu-perfil');
     if (dropdown) {
@@ -271,10 +238,8 @@ function toggleDropdownPerfil(event) {
     }
 }
 
-// Cerrar el menú de perfil si el usuario hace clic fuera de él
 document.addEventListener('click', (event) => {
     const dropdown = document.getElementById('dropdown-menu-perfil');
-    // Si el dropdown existe y está visible, pero el clic no fue dentro de él
     if (dropdown && dropdown.classList.contains('mostrar') && !event.target.closest('.perfil-usuario-container')) {
         dropdown.classList.remove('mostrar');
     }

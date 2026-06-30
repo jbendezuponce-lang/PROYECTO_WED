@@ -1,4 +1,4 @@
-/*TOP*/
+﻿/*TOP*/
 body {
     font-family: Arial, sans-serif;
     margin: 0;
@@ -304,9 +304,6 @@ nav ul li a:hover {
     cursor: pointer;
 }
 
-.btn-admin {
-    color: #ef4444 !important;
-}
 
 .btn-salir {
     color: #f97316 !important;

@@ -1,6 +1,5 @@
-// ==========================================
-// 1. LÓGICA DE LA PÁGINA DE DETALLES
-// ==========================================
+// ── Detalle del libro ────────────────────────────────────────────────────────
+// Lee el parámetro ?id= de la URL y consulta el endpoint REST del backend.
 async function cargarDetalleLibro() {
     const parametrosURL = new URLSearchParams(window.location.search);
     const libroId = parametrosURL.get('id');
@@ -97,12 +96,7 @@ function cambiarTab(tabId) {
     document.getElementById('tab-' + tabId).classList.add('activo');
 }
 
-
-// ==========================================
-// 2. LÓGICA DE AGREGAR AL CARRITO
-// ==========================================
-
-// Para la página principal (agrega 1 unidad)
+// Solo usuarios con rol CLIENTE pueden agregar al carrito; cualquier otro es redirigido al login.
 async function agregarAlCarrito(idLibro) {
     const usuarioId = localStorage.getItem('usuario_id');
     const usuarioRol = localStorage.getItem('usuario_rol');
@@ -127,7 +121,7 @@ async function agregarAlCarrito(idLibro) {
     }
 }
 
-// Para la página de detalle (agrega N unidades)
+// Variante que lee la cantidad del input antes de enviar al backend.
 async function agregarVariosAlCarrito(idLibro) {
     const usuarioId = localStorage.getItem('usuario_id');
     const usuarioRol = localStorage.getItem('usuario_rol');
@@ -155,10 +149,8 @@ async function agregarVariosAlCarrito(idLibro) {
     }
 }
 
-
-// ==========================================
-// 3. LÓGICA DE CATÁLOGO (Página Principal)
-// ==========================================
+// ── Catálogo y búsqueda ───────────────────────────────────────────────────────
+// Si hay un parámetro ?q= en la URL, consulta el endpoint de búsqueda en lugar del catálogo general.
 async function cargarLibros() {
     try {
         const parametrosURL = new URLSearchParams(window.location.search);
@@ -171,13 +163,11 @@ async function cargarLibros() {
 
             const tituloSeccion = document.querySelector('.seccion-titulo');
             if (tituloSeccion) {
-                // Aplicamos flexbox para que el SVG y el texto queden perfectamente alineados
                 tituloSeccion.style.display = 'flex';
                 tituloSeccion.style.alignItems = 'center';
                 tituloSeccion.style.justifyContent = 'center'; // Centrado en la pantalla
                 tituloSeccion.style.gap = '10px';
 
-                // Nuevo SVG profesional en lugar del emoji
                 tituloSeccion.innerHTML = `
                     <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#f97316" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                         <circle cx="11" cy="11" r="8"></circle>
@@ -209,7 +199,6 @@ async function cargarLibros() {
             return;
         }
 
-        // Definir si estamos en subcarpeta para arreglar la ruta de los enlaces
         const prefijo = window.location.pathname.includes('/Novedades/') ? '../' : '';
 
         libros.forEach(libro => {
@@ -265,10 +254,9 @@ async function cargarLibros() {
     }
 }
 
-
-// ==========================================
-// 4. LÓGICA DEL BUSCADOR PREDICTIVO
-// ==========================================
+// ── Búsqueda predictiva ───────────────────────────────────────────────────────
+// Debounce de 300ms: espera a que el usuario deje de escribir antes de llamar al backend,
+// evitando una petición por cada tecla presionada.
 let timeoutBusqueda;
 
 async function buscarEnTiempoReal() {
@@ -340,22 +328,17 @@ function ejecutarBusqueda() {
     }
 }
 
-
-// ==========================================
-// 5. CERRAR SESIÓN
-// ==========================================
+// ── Gestión de sesión ─────────────────────────────────────────────────────────
+// La sesión se almacena en localStorage al iniciar sesión y se elimina al cerrarla.
 function cerrarSesion() {
     localStorage.clear();
     window.location.reload();
 }
 
-
-// ==========================================================================
-// INICIALIZADOR MAESTRO (Evita choques y concurrencia)
-// ==========================================================================
+// Si hay sesión activa, reemplaza el botón "Iniciar Sesión" por el menú de perfil.
+// prefijoRuta resuelve rutas relativas según si estamos en una subcarpeta o en la raíz.
 document.addEventListener('DOMContentLoaded', () => {
 
-    // 1. CARGAMOS LA SESIÓN (Aplica para todas las páginas)
     const usuarioNombre = localStorage.getItem('usuario_nombre');
     const usuarioRol = localStorage.getItem('usuario_rol');
     const esSubcarpeta = window.location.pathname.includes('/detalle/') || window.location.pathname.includes('/carrito/') || window.location.pathname.includes('/Novedades/');
@@ -372,19 +355,10 @@ document.addEventListener('DOMContentLoaded', () => {
             });
 
             const primerNombre = usuarioNombre.split(' ')[0];
-            let botonAdmin = '';
-            if (usuarioRol === 'Administrador') {
-                botonAdmin = `
-                    <a href="${prefijoRuta}admin.html" class="btn-admin">
-                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"></circle><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"></path></svg>
-                        <span class="texto-icono">Admin</span>
-                    </a>`;
-            }
 
             const menuUsuario = document.createElement('div');
             menuUsuario.className = 'menu-usuario-sesion';
             menuUsuario.innerHTML = `
-                ${botonAdmin}
                 <div class="perfil-usuario-container">
                     <a href="#" onclick="toggleDropdownPerfil(event)" class="perfil-usuario">
                         <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path><circle cx="12" cy="7" r="4"></circle></svg>
@@ -403,28 +377,18 @@ document.addEventListener('DOMContentLoaded', () => {
         }
     }
 
-    // 2. DETECTOR DE PÁGINAS (Carga solo lo que se necesita)
-
-    // Si la página tiene el ID "contenedor-libros", sabemos que es el Index o Novedades
     if (document.getElementById('contenedor-libros')) {
         cargarLibros();
     }
 
-    // Si la página tiene el ID "contenido-detalle", sabemos que es la página de Detalles
     if (document.getElementById('contenido-detalle')) {
         cargarDetalleLibro();
     }
 
-    // Si necesitas cargar cosas específicas en el carrito, sería así:
-    // if (document.getElementById('lista-carrito')) { cargarItemsCarrito(); }
 });
 
-// ==========================================
-// CONTROL DEL MENÚ DESPLEGABLE DE PERFIL
-// ==========================================
-
+// stopPropagation evita que el click abra y cierre el dropdown en el mismo evento.
 function toggleDropdownPerfil(event) {
-    // Evita que el clic se propague al documento (que lo cerraría de inmediato)
     event.stopPropagation();
     const dropdown = document.getElementById('dropdown-menu-perfil');
     if (dropdown) {
@@ -432,10 +396,8 @@ function toggleDropdownPerfil(event) {
     }
 }
 
-// Cerrar el menú de perfil si el usuario hace clic fuera de él
 document.addEventListener('click', (event) => {
     const dropdown = document.getElementById('dropdown-menu-perfil');
-    // Si el dropdown existe y está visible, pero el clic no fue dentro de él
     if (dropdown && dropdown.classList.contains('mostrar') && !event.target.closest('.perfil-usuario-container')) {
         dropdown.classList.remove('mostrar');
     }

@@ -1,20 +1,17 @@
-// ==========================================
-// 1. LÓGICA DEL FORMULARIO DE REGISTRO
-// ==========================================
+// ── Registro de usuario ───────────────────────────────────────────────────────
+// Envía los datos del formulario al backend; si el registro es exitoso redirige al login.
 const formRegistro = document.getElementById('form-registro');
 
 if (formRegistro) {
     formRegistro.addEventListener('submit', async function (e) {
         e.preventDefault(); // Evita que la página se recargue
 
-        // Capturamos los datos
         const nombre = document.getElementById('nombres').value;
         const email = document.getElementById('correo').value;
         const password = document.getElementById('password').value;
         const mensajeDiv = document.getElementById('mensaje-registro');
 
         try {
-            // Enviamos al backend
             const respuesta = await fetch('http://localhost:8080/api/usuarios/registro', {
                 method: 'POST',
                 headers: { 'Content-Type': 'application/json' },
@@ -23,12 +20,10 @@ if (formRegistro) {
 
             const data = await respuesta.json();
 
-            // Resultado
             if (respuesta.ok) {
                 mensajeDiv.style.color = "green";
                 mensajeDiv.textContent = data.mensaje + " Redirigiendo al login...";
 
-                // Redirigimos a la carpeta login que está al mismo nivel
                 setTimeout(() => { window.location.href = '../login/index.html'; }, 2000);
             } else {
                 mensajeDiv.style.color = "red";
@@ -42,9 +37,7 @@ if (formRegistro) {
     });
 }
 
-// ==========================================
-// 2. BUSCADOR PREDICTIVO (Para el Header)
-// ==========================================
+// ── Búsqueda predictiva (debounce 300ms) ─────────────────────────────────────
 let timeoutBusqueda;
 
 async function buscarEnTiempoReal() {
@@ -74,7 +67,6 @@ async function buscarEnTiempoReal() {
 
             librosMostrar.forEach(libro => {
                 const link = document.createElement('a');
-                // Ruta fija para salir de registro y entrar a detalle
                 link.href = `../detalle/index.html?id=${libro.id}`;
                 link.className = 'item-dropdown';
                 link.innerHTML = `
@@ -94,7 +86,6 @@ async function buscarEnTiempoReal() {
     }, 300);
 }
 
-// Ocultar caja al hacer clic afuera
 document.addEventListener('click', (e) => {
     if (!e.target.closest('.buscador')) {
         const dropdown = document.getElementById('dropdown-resultados');
@@ -102,19 +93,13 @@ document.addEventListener('click', (e) => {
     }
 });
 
-// Búsqueda completa (Redirige al Index Principal)
 function ejecutarBusqueda() {
     const query = document.getElementById('input-busqueda').value.trim();
     if (query !== '') {
-        // Sale de la carpeta registro al index principal
         window.location.href = `../index.html?q=${encodeURIComponent(query)}`;
     }
 }
 
-
-// ==========================================
-// 3. CONTROL DE SESIÓN EN EL HEADER
-// ==========================================
 function cerrarSesion() {
     localStorage.clear();
     window.location.reload();
@@ -135,20 +120,10 @@ document.addEventListener('DOMContentLoaded', () => {
             });
 
             const primerNombre = usuarioNombre.split(' ')[0];
-            let botonAdmin = '';
-
-            if (usuarioRol === 'Administrador') {
-                botonAdmin = `
-                    <a href="../admin.html" class="btn-admin">
-                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"></circle><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"></path></svg>
-                        <span class="texto-icono">Admin</span>
-                    </a>`;
-            }
 
             const menuUsuario = document.createElement('div');
             menuUsuario.className = 'menu-usuario-sesion';
             menuUsuario.innerHTML = `
-                ${botonAdmin}
                 <div class="perfil-usuario">
                     <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path><circle cx="12" cy="7" r="4"></circle></svg>
                     <span class="texto-icono">Hola, ${primerNombre}</span>

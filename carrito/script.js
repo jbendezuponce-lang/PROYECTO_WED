@@ -1,4 +1,5 @@
-// 1. CARGAR LOS ITEMS DEL CARRITO
+// ── Carrito de compras ────────────────────────────────────────────────────────
+// Obtiene los items del carrito del usuario desde el backend y calcula el total acumulado.
 async function cargarItemsCarrito() {
     const usuarioId = localStorage.getItem('usuario_id');
     const tbody = document.getElementById('lista-carrito');
@@ -25,7 +26,6 @@ async function cargarItemsCarrito() {
         }
 
         items.forEach(item => {
-            // CORRECCIÓN: El precio está dentro de 'libro'
             const subtotal = item.libro.precio * item.cantidad;
             totalAcumulado += subtotal;
 
@@ -56,7 +56,7 @@ async function cargarItemsCarrito() {
     }
 }
 
-// 2. ELIMINAR ITEM
+// Envía una petición DELETE al backend y recarga la tabla si la operación fue exitosa.
 async function eliminarItem(libroId) {
     const usuarioId = localStorage.getItem('usuario_id');
     if (!usuarioId) return;
@@ -77,7 +77,7 @@ async function eliminarItem(libroId) {
     }
 }
 
-// 3. CONFIRMAR COMPRA
+// El botón se deshabilita durante el proceso para evitar envíos duplicados.
 async function procesarCompra() {
     const usuarioId = localStorage.getItem('usuario_id');
     if (!usuarioId) return;
@@ -111,9 +111,6 @@ async function procesarCompra() {
     }
 }
 
-// ==========================================
-// CONTROL DE SESIÓN EN EL HEADER (Rutas con ../)
-// ==========================================
 document.addEventListener('DOMContentLoaded', () => {
     cargarItemsCarrito();
 
@@ -129,19 +126,10 @@ document.addEventListener('DOMContentLoaded', () => {
         });
 
         const primerNombre = usuarioNombre.split(' ')[0];
-        let botonAdmin = '';
-        if (usuarioRol === 'Administrador') {
-            botonAdmin = `
-                        <a href="../admin.html" class="btn-admin">
-                            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"></circle><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"></path></svg>
-                            <span class="texto-icono">Admin</span>
-                        </a>`;
-        }
 
         const menuUsuario = document.createElement('div');
         menuUsuario.className = 'menu-usuario-sesion';
         menuUsuario.innerHTML = `
-                ${botonAdmin}
                 <div class="perfil-usuario-container">
                     <a href="#" onclick="toggleDropdownPerfil(event)" class="perfil-usuario">
                         <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path><circle cx="12" cy="7" r="4"></circle></svg>
@@ -165,28 +153,24 @@ function cerrarSesion() {
     window.location.reload();
 }
 
+// ── Búsqueda desde el carrito ─────────────────────────────────────────────────
 async function cargarLibros() {
     try {
-        // 1. Verificamos si en la URL hay una búsqueda (ej. index.html?q=ili)
         const parametrosURL = new URLSearchParams(window.location.search);
         const queryBusqueda = parametrosURL.get('q');
 
         let urlBackend = 'http://localhost:8080/api/libros';
 
-        // 2. Si hay búsqueda, cambiamos la ruta y el título de la página
         if (queryBusqueda) {
             urlBackend = `http://localhost:8080/api/libros/buscar?q=${encodeURIComponent(queryBusqueda)}`;
 
-            // Cambiamos el título para que el usuario sepa qué buscó
             const tituloSeccion = document.querySelector('.seccion-titulo');
             if (tituloSeccion) {
-                // Aplicamos flexbox para que el SVG y el texto queden perfectamente alineados
                 tituloSeccion.style.display = 'flex';
                 tituloSeccion.style.alignItems = 'center';
                 tituloSeccion.style.justifyContent = 'center'; // Centrado en la pantalla
                 tituloSeccion.style.gap = '10px';
 
-                // Nuevo SVG profesional en lugar del emoji
                 tituloSeccion.innerHTML = `
                     <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#f97316" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                         <circle cx="11" cy="11" r="8"></circle>
@@ -196,19 +180,16 @@ async function cargarLibros() {
                 `;
             }
 
-            // Ocultamos el Banner de promociones para dejar espacio a los resultados
             const banner = document.querySelector('.banner-contenedor');
             if (banner) banner.style.display = 'none';
         }
 
-        // 3. Pedimos los libros a Java
         const respuesta = await fetch(urlBackend);
         const libros = await respuesta.json();
 
         const contenedor = document.getElementById('contenedor-libros');
         contenedor.innerHTML = ''; // Borramos el texto de "Cargando..."
 
-        // 4. ¿Qué pasa si no hay resultados?
         if (libros.length === 0) {
             contenedor.innerHTML = `
                         <div style="grid-column: 1 / -1; text-align: center; padding: 50px;">
@@ -220,12 +201,10 @@ async function cargarLibros() {
             return;
         }
 
-        // 5. Dibujamos los libros que encontramos
         libros.forEach(libro => {
             const tarjeta = document.createElement('div');
             tarjeta.classList.add('tarjeta-libro');
 
-            // Etiquetas (Nuevo/Destacado)
             let etiquetaHtml = '';
             if (libro.nuevo) {
                 etiquetaHtml = '<span class="etiqueta">Nuevo</span>';
@@ -233,7 +212,6 @@ async function cargarLibros() {
                 etiquetaHtml = '<span class="etiqueta">Destacado</span>';
             }
 
-            // Promociones
             let precioMostrar = libro.precio.toFixed(2);
             let precioTachadoHtml = '';
 
@@ -250,11 +228,9 @@ async function cargarLibros() {
                 }
             }
 
-            // Stock
             let cantidadStock = libro.stockInfo ? libro.stockInfo.cantidadDisponible : 0;
             let textoStock = cantidadStock > 0 ? `<span style="color: green; font-size: 13px;">Stock: ${cantidadStock} disponibles</span>` : `<span style="color: red; font-size: 13px;">Agotado</span>`;
 
-            // Armamos la tarjeta
             tarjeta.innerHTML = `
                         ${etiquetaHtml}
                         <a href="detalle/index.html?id=${libro.id}" style="text-decoration: none; color: inherit;">
@@ -278,9 +254,6 @@ async function cargarLibros() {
     }
 }
 
-// ==========================================
-// LÓGICA DEL BUSCADOR PREDICTIVO
-// ==========================================
 let timeoutBusqueda;
 
 async function buscarEnTiempoReal() {
@@ -288,13 +261,11 @@ async function buscarEnTiempoReal() {
     const query = document.getElementById('input-busqueda').value.trim();
     const dropdown = document.getElementById('dropdown-resultados');
 
-    // Si hay menos de 2 letras, oculta la caja y no hace nada
     if (query.length < 2) {
         dropdown.style.display = 'none';
         return;
     }
 
-    // Esperamos 300ms después de la última tecla
     timeoutBusqueda = setTimeout(async () => {
         try {
             const respuesta = await fetch(`http://localhost:8080/api/libros/buscar?q=${encodeURIComponent(query)}`);
@@ -308,16 +279,13 @@ async function buscarEnTiempoReal() {
                 return;
             }
 
-            // Solo mostramos los primeros 6 para no llenar la pantalla
             const librosMostrar = libros.slice(0, 6);
 
-            // Detectamos si estamos en una subcarpeta (detalle, carrito) para arreglar las rutas
             const esSubcarpeta = window.location.pathname.includes('/detalle/') || window.location.pathname.includes('/carrito/');
             const prefijoRuta = esSubcarpeta ? '../' : '';
 
             librosMostrar.forEach(libro => {
                 const link = document.createElement('a');
-                // Si le da clic a uno, va directo al detalle del libro
                 link.href = `${prefijoRuta}detalle/index.html?id=${libro.id}`;
                 link.className = 'item-dropdown';
                 link.innerHTML = `
@@ -330,7 +298,6 @@ async function buscarEnTiempoReal() {
                 dropdown.appendChild(link);
             });
 
-            // Mostrar en modo grilla de 2 columnas
             dropdown.style.display = 'grid';
         } catch (error) {
             console.error("Error en búsqueda predictiva:", error);
@@ -338,7 +305,6 @@ async function buscarEnTiempoReal() {
     }, 300);
 }
 
-// Si el usuario da clic fuera del buscador, escondemos la caja flotante
 document.addEventListener('click', (e) => {
     if (!e.target.closest('.buscador')) {
         const dropdown = document.getElementById('dropdown-resultados');
@@ -346,25 +312,17 @@ document.addEventListener('click', (e) => {
     }
 });
 
-// ==========================================
-// BÚSQUEDA COMPLETA (Al presionar Enter o el botón)
-// ==========================================
 function ejecutarBusqueda() {
     const query = document.getElementById('input-busqueda').value.trim();
     if (query !== '') {
         const esSubcarpeta = window.location.pathname.includes('/detalle/') || window.location.pathname.includes('/carrito/');
         const prefijoRuta = esSubcarpeta ? '../' : '';
 
-        // Te redirige al index principal y le pasa la consulta en la URL
         window.location.href = `${prefijoRuta}index.html?q=${encodeURIComponent(query)}`;
     }
 }
-// ==========================================
-// CONTROL DEL MENÚ DESPLEGABLE DE PERFIL
-// ==========================================
 
 function toggleDropdownPerfil(event) {
-    // Evita que el clic se propague al documento (que lo cerraría de inmediato)
     event.stopPropagation();
     const dropdown = document.getElementById('dropdown-menu-perfil');
     if (dropdown) {
@@ -372,10 +330,8 @@ function toggleDropdownPerfil(event) {
     }
 }
 
-// Cerrar el menú de perfil si el usuario hace clic fuera de él
 document.addEventListener('click', (event) => {
     const dropdown = document.getElementById('dropdown-menu-perfil');
-    // Si el dropdown existe y está visible, pero el clic no fue dentro de él
     if (dropdown && dropdown.classList.contains('mostrar') && !event.target.closest('.perfil-usuario-container')) {
         dropdown.classList.remove('mostrar');
     }
