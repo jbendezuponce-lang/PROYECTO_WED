@@ -126,11 +126,67 @@ function cargarItemsCarrito() {
     btnComprar.style.display = 'inline-block';
 }
 
+// ── Modal de confirmación (reemplaza al confirm() nativo) ─────────────────────
+// Muestra un recuadro centrado con el estilo de la página y ejecuta el callback
+// solo si el usuario acepta.
+function confirmarAccion(mensaje, alConfirmar) {
+    if (!document.getElementById('estilos-confirmacion')) {
+        const style = document.createElement('style');
+        style.id = 'estilos-confirmacion';
+        style.textContent = `
+            #overlay-confirmacion { position: fixed; inset: 0; background: rgba(15, 23, 42, 0.55); z-index: 10000; display: flex; align-items: center; justify-content: center; opacity: 0; transition: opacity .2s ease; }
+            #overlay-confirmacion.visible { opacity: 1; }
+            .caja-confirmacion { background: #ffffff; color: #334155; font-family: Arial, sans-serif; width: 90%; max-width: 380px; border-radius: 10px; box-shadow: 0 20px 50px rgba(15, 23, 42, 0.3); padding: 24px; text-align: center; transform: translateY(12px); transition: transform .2s ease; }
+            #overlay-confirmacion.visible .caja-confirmacion { transform: translateY(0); }
+            .caja-confirmacion .icono-confirmacion { color: #ef4444; display: flex; justify-content: center; margin-bottom: 12px; }
+            .caja-confirmacion p { font-size: 15px; font-weight: bold; margin: 0 0 20px; line-height: 1.4; }
+            .caja-confirmacion .acciones-confirmacion { display: flex; gap: 10px; justify-content: center; }
+            .caja-confirmacion button { border: none; border-radius: 8px; padding: 10px 20px; font-size: 14px; font-weight: bold; cursor: pointer; transition: .2s; font-family: Arial, sans-serif; }
+            .btn-cancelar-modal { background: #f1f5f9; color: #334155; }
+            .btn-cancelar-modal:hover { background: #e2e8f0; }
+            .btn-confirmar-modal { background: #ef4444; color: #ffffff; }
+            .btn-confirmar-modal:hover { background: #dc2626; }
+        `;
+        document.head.appendChild(style);
+    }
+
+    const svgAlerta = '<svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"></path><line x1="12" y1="9" x2="12" y2="13"></line><line x1="12" y1="17" x2="12.01" y2="17"></line></svg>';
+
+    const overlay = document.createElement('div');
+    overlay.id = 'overlay-confirmacion';
+    overlay.innerHTML = `
+        <div class="caja-confirmacion">
+            <div class="icono-confirmacion">${svgAlerta}</div>
+            <p>${mensaje}</p>
+            <div class="acciones-confirmacion">
+                <button class="btn-cancelar-modal">Cancelar</button>
+                <button class="btn-confirmar-modal">Sí, quitar</button>
+            </div>
+        </div>
+    `;
+    document.body.appendChild(overlay);
+    requestAnimationFrame(() => overlay.classList.add('visible'));
+
+    const cerrar = () => {
+        overlay.classList.remove('visible');
+        setTimeout(() => overlay.remove(), 200);
+    };
+
+    overlay.querySelector('.btn-cancelar-modal').addEventListener('click', cerrar);
+    overlay.addEventListener('click', (e) => { if (e.target === overlay) cerrar(); });
+    overlay.querySelector('.btn-confirmar-modal').addEventListener('click', () => {
+        cerrar();
+        alConfirmar();
+    });
+}
+
 // Quita el producto de los arrays paralelos y vuelve a dibujar la tabla.
 function eliminarItem(libroId) {
-    if (!confirm('¿Estás seguro de que deseas quitar este libro del carrito?')) return;
-    quitarProducto(libroId);
-    cargarItemsCarrito();
+    confirmarAccion('¿Estás seguro de que deseas quitar este libro del carrito?', () => {
+        quitarProducto(libroId);
+        cargarItemsCarrito();
+        mostrarNotificacion("Libro eliminado del carrito.", "info");
+    });
 }
 
 // Recién al confirmar se exige sesión: se envía el carrito completo al backend
