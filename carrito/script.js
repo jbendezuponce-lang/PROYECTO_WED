@@ -1,3 +1,50 @@
+// ── Notificación tipo "toast" (reemplaza a los alert nativos) ──────────────────
+// Muestra un recuadro pequeño arriba a la derecha con el estilo de la página.
+// tipo: 'exito' (verde), 'error' (rojo) o 'info' (naranja de marca).
+function mostrarNotificacion(mensaje, tipo = 'info') {
+    if (!document.getElementById('estilos-notificacion')) {
+        const style = document.createElement('style');
+        style.id = 'estilos-notificacion';
+        style.textContent = `
+            #contenedor-notificaciones { position: fixed; top: 20px; right: 20px; z-index: 9999; display: flex; flex-direction: column; gap: 10px; }
+            .notificacion { display: flex; align-items: center; gap: 10px; min-width: 240px; max-width: 340px; background: #ffffff; color: #334155; font-family: Arial, sans-serif; font-size: 14px; font-weight: bold; padding: 14px 16px; border-radius: 8px; border-left: 5px solid #f97316; box-shadow: 0 8px 20px rgba(15, 23, 42, 0.18); opacity: 0; transform: translateX(120%); transition: opacity .3s ease, transform .3s ease; }
+            .notificacion.visible { opacity: 1; transform: translateX(0); }
+            .notificacion.exito { border-left-color: #16a34a; }
+            .notificacion.exito .icono { color: #16a34a; }
+            .notificacion.error { border-left-color: #ef4444; }
+            .notificacion.error .icono { color: #ef4444; }
+            .notificacion.info .icono { color: #f97316; }
+            .notificacion .icono { flex-shrink: 0; display: flex; }
+        `;
+        document.head.appendChild(style);
+    }
+
+    let contenedor = document.getElementById('contenedor-notificaciones');
+    if (!contenedor) {
+        contenedor = document.createElement('div');
+        contenedor.id = 'contenedor-notificaciones';
+        document.body.appendChild(contenedor);
+    }
+
+    const iconos = {
+        exito: '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"></path><polyline points="22 4 12 14.01 9 11.01"></polyline></svg>',
+        error: '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"></circle><line x1="15" y1="9" x2="9" y2="15"></line><line x1="9" y1="9" x2="15" y2="15"></line></svg>',
+        info: '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"></circle><line x1="12" y1="16" x2="12" y2="12"></line><line x1="12" y1="8" x2="12.01" y2="8"></line></svg>'
+    };
+
+    const notif = document.createElement('div');
+    notif.className = 'notificacion ' + tipo;
+    notif.innerHTML = '<span class="icono">' + (iconos[tipo] || iconos.info) + '</span><span>' + mensaje + '</span>';
+    contenedor.appendChild(notif);
+
+    requestAnimationFrame(() => notif.classList.add('visible'));
+
+    setTimeout(() => {
+        notif.classList.remove('visible');
+        setTimeout(() => notif.remove(), 300);
+    }, 3000);
+}
+
 // ── Carrito temporal (arrays paralelos, sin tocar la base de datos) ────────────
 // Los productos se guardan en localStorage hasta confirmar la compra. La posición i
 // de cada array describe al mismo producto (ids[i], titulos[i], precios[i], ...).
@@ -94,8 +141,8 @@ async function procesarCompra() {
 
     const usuarioId = localStorage.getItem('usuario_id');
     if (!usuarioId) {
-        alert("Para confirmar tu compra primero debes iniciar sesión.");
-        window.location.href = '../login/index.html';
+        mostrarNotificacion("Para confirmar tu compra primero debes iniciar sesión.");
+        setTimeout(() => { window.location.href = '../login/index.html'; }, 1400);
         return;
     }
 
@@ -115,17 +162,17 @@ async function procesarCompra() {
         const data = await respuesta.json();
 
         if (respuesta.ok) {
-            alert("¡Éxito! " + data.mensaje);
+            mostrarNotificacion("¡Éxito! " + data.mensaje, "exito");
             vaciarCarrito();
-            window.location.href = '../index.html';
+            setTimeout(() => { window.location.href = '../index.html'; }, 1400);
         } else {
-            alert("Error: " + data.mensaje);
+            mostrarNotificacion("Error: " + data.mensaje, "error");
             btn.textContent = "Confirmar Compra";
             btn.disabled = false;
         }
     } catch (error) {
         console.error("Error:", error);
-        alert("Error al procesar la transacción de compra.");
+        mostrarNotificacion("Error al procesar la transacción de compra.", "error");
         btn.textContent = "Confirmar Compra";
         btn.disabled = false;
     }
