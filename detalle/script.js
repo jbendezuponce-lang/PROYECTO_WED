@@ -97,28 +97,65 @@ function cambiarTab(tabId, e) {
     document.getElementById('tab-' + tabId).classList.add('activo');
 }
 
-// Lee la cantidad del input y la envía junto con el id del libro al endpoint del carrito.
-async function agregarVariosAlCarrito(idLibro) {
-    const usuarioId = localStorage.getItem('usuario_id');
-    if (!usuarioId) {
-        alert("Debes iniciar sesión como CLIENTE para usar el carrito.");
-        window.location.href = '../login/index.html';
-        return;
-    }
+// ── Carrito temporal (arrays paralelos, sin tocar la base de datos) ────────────
+// El carrito se guarda en localStorage hasta confirmar la compra. La posición i de
+// cada array describe al mismo producto (ids[i], titulos[i], precios[i], ...).
+function obtenerCarrito() {
+    return {
+        ids: JSON.parse(localStorage.getItem('carrito_ids') || '[]'),
+        titulos: JSON.parse(localStorage.getItem('carrito_titulos') || '[]'),
+        precios: JSON.parse(localStorage.getItem('carrito_precios') || '[]'),
+        portadas: JSON.parse(localStorage.getItem('carrito_portadas') || '[]'),
+        cantidades: JSON.parse(localStorage.getItem('carrito_cantidades') || '[]')
+    };
+}
 
-    const cantidad = document.getElementById('input-cantidad').value;
+function cantidadEnCarrito(id) {
+    const c = obtenerCarrito();
+    const i = c.ids.indexOf(id);
+    return i === -1 ? 0 : c.cantidades[i];
+}
+
+// Si el libro ya está en el carrito suma la cantidad; si no, lo agrega al final.
+function agregarProducto(id, titulo, precio, portada, cantidad) {
+    const c = obtenerCarrito();
+    const i = c.ids.indexOf(id);
+    if (i !== -1) {
+        c.cantidades[i] += cantidad;
+    } else {
+        c.ids.push(id);
+        c.titulos.push(titulo);
+        c.precios.push(precio);
+        c.portadas.push(portada);
+        c.cantidades.push(cantidad);
+    }
+    localStorage.setItem('carrito_ids', JSON.stringify(c.ids));
+    localStorage.setItem('carrito_titulos', JSON.stringify(c.titulos));
+    localStorage.setItem('carrito_precios', JSON.stringify(c.precios));
+    localStorage.setItem('carrito_portadas', JSON.stringify(c.portadas));
+    localStorage.setItem('carrito_cantidades', JSON.stringify(c.cantidades));
+}
+
+// Lee la cantidad del input y agrega el libro al carrito temporal (sin exigir sesión).
+async function agregarVariosAlCarrito(idLibro) {
+    const cantidad = parseInt(document.getElementById('input-cantidad').value) || 1;
 
     try {
-        const respuesta = await fetch('http://localhost:8080/api/carrito/agregar', {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({ usuario_id: usuarioId, libro_id: idLibro, cantidad: cantidad })
-        });
+        const respuesta = await fetch(`http://localhost:8080/api/libros/${idLibro}`);
+        if (!respuesta.ok) throw new Error('Libro no encontrado');
+        const libro = await respuesta.json();
 
-        const data = await respuesta.json();
-        alert(data.mensaje);
+        const stockDisponible = libro.stockInfo ? libro.stockInfo.cantidadDisponible : 0;
+        if (cantidadEnCarrito(libro.id) + cantidad > stockDisponible) {
+            alert("No hay suficiente stock disponible.");
+            return;
+        }
+
+        agregarProducto(libro.id, libro.titulo, libro.precio, libro.portada, cantidad);
+        alert("Libro añadido al carrito.");
     } catch (error) {
         console.error("Error:", error);
+        alert("No se pudo agregar el libro al carrito.");
     }
 }
 

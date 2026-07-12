@@ -1,27 +1,61 @@
-// Solo usuarios con rol CLIENTE pueden agregar al carrito; cualquier otro es redirigido al login.
-async function agregarAlCarrito(libroId) {
-    const usuarioId = localStorage.getItem('usuario_id');
-    const usuarioRol = localStorage.getItem('usuario_rol');
+// ── Carrito temporal (arrays paralelos, sin tocar la base de datos) ────────────
+// El carrito se guarda en localStorage hasta confirmar la compra. La posición i de
+// cada array describe al mismo producto (ids[i], titulos[i], precios[i], ...).
+function obtenerCarrito() {
+    return {
+        ids: JSON.parse(localStorage.getItem('carrito_ids') || '[]'),
+        titulos: JSON.parse(localStorage.getItem('carrito_titulos') || '[]'),
+        precios: JSON.parse(localStorage.getItem('carrito_precios') || '[]'),
+        portadas: JSON.parse(localStorage.getItem('carrito_portadas') || '[]'),
+        cantidades: JSON.parse(localStorage.getItem('carrito_cantidades') || '[]')
+    };
+}
 
-    if (!usuarioId || usuarioRol !== 'CLIENTE') {
-        alert("¡Acceso restringido! Debes iniciar sesión con una cuenta de CLIENTE para usar el carrito.");
-        window.location.href = 'login/index.html';
-        return;
+function cantidadEnCarrito(id) {
+    const c = obtenerCarrito();
+    const i = c.ids.indexOf(id);
+    return i === -1 ? 0 : c.cantidades[i];
+}
+
+// Si el libro ya está en el carrito suma la cantidad; si no, lo agrega al final.
+function agregarProducto(id, titulo, precio, portada, cantidad) {
+    const c = obtenerCarrito();
+    const i = c.ids.indexOf(id);
+    if (i !== -1) {
+        c.cantidades[i] += cantidad;
+    } else {
+        c.ids.push(id);
+        c.titulos.push(titulo);
+        c.precios.push(precio);
+        c.portadas.push(portada);
+        c.cantidades.push(cantidad);
     }
+    localStorage.setItem('carrito_ids', JSON.stringify(c.ids));
+    localStorage.setItem('carrito_titulos', JSON.stringify(c.titulos));
+    localStorage.setItem('carrito_precios', JSON.stringify(c.precios));
+    localStorage.setItem('carrito_portadas', JSON.stringify(c.portadas));
+    localStorage.setItem('carrito_cantidades', JSON.stringify(c.cantidades));
+}
 
+// Se puede agregar al carrito sin sesión iniciada. Solo consultamos (GET) los datos
+// del libro para guardar título, precio y portada; nada se persiste en la BD todavía.
+async function agregarAlCarrito(idLibro) {
     try {
+        const respuesta = await fetch(`http://localhost:8080/api/libros/${idLibro}`);
+        if (!respuesta.ok) throw new Error('Libro no encontrado');
+        const libro = await respuesta.json();
 
-        const respuesta = await fetch('http://localhost:8080/api/carrito/agregar', {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({ usuario_id: usuarioId, libro_id: libroId, cantidad: 1 })
-        });
+        const stockDisponible = libro.stockInfo ? libro.stockInfo.cantidadDisponible : 0;
+        if (cantidadEnCarrito(libro.id) + 1 > stockDisponible) {
+            alert("No hay más stock disponible de este libro.");
+            return;
+        }
 
-        const data = await respuesta.json();
-        alert(data.mensaje);
+        agregarProducto(libro.id, libro.titulo, libro.precio, libro.portada, 1);
+        alert("Libro añadido al carrito.");
     } catch (error) {
         console.error("Error:", error);
-        alert("Error al intentar conectar con el servidor de inventario.");
+        alert("No se pudo agregar el libro al carrito.");
     }
 }
 // ── Sesión de usuario ────────────────────────────────────────────────────────

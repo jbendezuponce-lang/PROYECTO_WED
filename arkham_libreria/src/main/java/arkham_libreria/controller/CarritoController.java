@@ -111,17 +111,23 @@ public class CarritoController {
     // ==========================================
     // CONFIRMAR COMPRA Y REDUCIR STOCK
     // ==========================================
+    // El carrito viaja en el payload (armado con arrays paralelos en el frontend).
+    // Recién en este punto la información se persiste en la base de datos.
     @PostMapping("/confirmar")
     @Transactional
-    public ResponseEntity<Map<String, Object>> confirmarCompra(@RequestBody Map<String, Long> payload) {
-        Long usuarioId = payload.get("usuario_id");
+    @SuppressWarnings("unchecked")
+    public ResponseEntity<Map<String, Object>> confirmarCompra(@RequestBody Map<String, Object> payload) {
         Map<String, Object> respuesta = new HashMap<>();
 
         try {
-            String sqlCarrito = "SELECT dc.libro_id, dc.cantidad, l.precio FROM detalle_carrito dc " +
-                    "INNER JOIN carrito c ON dc.carrito_id = c.id " +
-                    "INNER JOIN libros l ON dc.libro_id = l.id WHERE c.usuario_id = ?";
-            List<Map<String, Object>> items = jdbcTemplate.queryForList(sqlCarrito, usuarioId);
+            if (payload.get("usuario_id") == null || payload.get("items") == null) {
+                respuesta.put("exito", false);
+                respuesta.put("mensaje", "Datos incompletos para confirmar la compra.");
+                return ResponseEntity.badRequest().body(respuesta);
+            }
+
+            Long usuarioId = Long.valueOf(payload.get("usuario_id").toString());
+            List<Map<String, Object>> items = (List<Map<String, Object>>) payload.get("items");
 
             if (items.isEmpty()) {
                 respuesta.put("exito", false);
@@ -129,18 +135,38 @@ public class CarritoController {
                 return ResponseEntity.badRequest().body(respuesta);
             }
 
+            // 1. Validamos stock y calculamos el total usando los precios de la BD
+            //    (nunca confiamos en el precio que envía el navegador).
             double total = 0;
             for (Map<String, Object> item : items) {
-                total += Double.parseDouble(item.get("precio").toString()) * Integer.parseInt(item.get("cantidad").toString());
+                Long libroId = Long.valueOf(item.get("libro_id").toString());
+                int cantidad = Integer.parseInt(item.get("cantidad").toString());
+
+                Stock stock = stockRepository.findById(libroId).orElse(null);
+                if (stock == null) {
+                    respuesta.put("exito", false);
+                    respuesta.put("mensaje", "Uno de los libros del carrito ya no existe.");
+                    return ResponseEntity.badRequest().body(respuesta);
+                }
+                if (stock.getCantidadDisponible() < cantidad) {
+                    respuesta.put("exito", false);
+                    respuesta.put("mensaje", "Stock insuficiente para completar la compra.");
+                    return ResponseEntity.badRequest().body(respuesta);
+                }
+
+                Double precio = jdbcTemplate.queryForObject("SELECT precio FROM libros WHERE id = ?", Double.class, libroId);
+                total += precio * cantidad;
             }
 
+            // 2. Creamos el pedido
             String sqlPedido = "INSERT INTO pedidos (usuario_id, estado, total) VALUES (?, 'Pagado', ?) RETURNING id";
             Long pedidoId = jdbcTemplate.queryForObject(sqlPedido, Long.class, usuarioId, total);
 
+            // 3. Registramos el detalle, descontamos stock y dejamos el movimiento
             for (Map<String, Object> item : items) {
-                Long libroId = Long.parseLong(item.get("libro_id").toString());
+                Long libroId = Long.valueOf(item.get("libro_id").toString());
                 int cantidad = Integer.parseInt(item.get("cantidad").toString());
-                double precio = Double.parseDouble(item.get("precio").toString());
+                Double precio = jdbcTemplate.queryForObject("SELECT precio FROM libros WHERE id = ?", Double.class, libroId);
 
                 jdbcTemplate.update("INSERT INTO detalle_pedido (pedido_id, libro_id, cantidad, precio_unitario) VALUES (?, ?, ?, ?)",
                         pedidoId, libroId, cantidad, precio);
@@ -151,8 +177,6 @@ public class CarritoController {
                 jdbcTemplate.update("INSERT INTO movimientos_stock (libro_id, tipo_movimiento, cantidad) VALUES (?, 'VENTA', ?)",
                         libroId, cantidad);
             }
-
-            jdbcTemplate.update("DELETE FROM detalle_carrito WHERE carrito_id = (SELECT id FROM carrito WHERE usuario_id = ?)", usuarioId);
 
             respuesta.put("exito", true);
             respuesta.put("mensaje", "¡Compra realizada con éxito! Revisa el nuevo stock.");

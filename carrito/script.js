@@ -1,102 +1,122 @@
+// ── Carrito temporal (arrays paralelos, sin tocar la base de datos) ────────────
+// Los productos se guardan en localStorage hasta confirmar la compra. La posición i
+// de cada array describe al mismo producto (ids[i], titulos[i], precios[i], ...).
+function obtenerCarrito() {
+    return {
+        ids: JSON.parse(localStorage.getItem('carrito_ids') || '[]'),
+        titulos: JSON.parse(localStorage.getItem('carrito_titulos') || '[]'),
+        precios: JSON.parse(localStorage.getItem('carrito_precios') || '[]'),
+        portadas: JSON.parse(localStorage.getItem('carrito_portadas') || '[]'),
+        cantidades: JSON.parse(localStorage.getItem('carrito_cantidades') || '[]')
+    };
+}
+
+function quitarProducto(id) {
+    const c = obtenerCarrito();
+    const i = c.ids.indexOf(id);
+    if (i !== -1) {
+        c.ids.splice(i, 1);
+        c.titulos.splice(i, 1);
+        c.precios.splice(i, 1);
+        c.portadas.splice(i, 1);
+        c.cantidades.splice(i, 1);
+        localStorage.setItem('carrito_ids', JSON.stringify(c.ids));
+        localStorage.setItem('carrito_titulos', JSON.stringify(c.titulos));
+        localStorage.setItem('carrito_precios', JSON.stringify(c.precios));
+        localStorage.setItem('carrito_portadas', JSON.stringify(c.portadas));
+        localStorage.setItem('carrito_cantidades', JSON.stringify(c.cantidades));
+    }
+}
+
+function vaciarCarrito() {
+    localStorage.removeItem('carrito_ids');
+    localStorage.removeItem('carrito_titulos');
+    localStorage.removeItem('carrito_precios');
+    localStorage.removeItem('carrito_portadas');
+    localStorage.removeItem('carrito_cantidades');
+}
+
 // ── Carrito de compras ────────────────────────────────────────────────────────
-// Obtiene los items del carrito del usuario desde el backend y calcula el total acumulado.
-async function cargarItemsCarrito() {
-    const usuarioId = localStorage.getItem('usuario_id');
+// Lee los arrays paralelos del localStorage y arma la tabla con el total acumulado.
+function cargarItemsCarrito() {
     const tbody = document.getElementById('lista-carrito');
     const btnComprar = document.getElementById('btn-comprar');
+    const c = obtenerCarrito();
 
-    if (!usuarioId) {
-        tbody.innerHTML = '<tr><td colspan="6" style="text-align: center; color: red;">Debes iniciar sesión para ver tu carrito.</td></tr>';
+    tbody.innerHTML = '';
+
+    if (c.ids.length === 0) {
+        tbody.innerHTML = '<tr><td colspan="6" style="text-align: center;">Tu carrito está vacío. ¡Añade algunos libros!</td></tr>';
         btnComprar.style.display = 'none';
+        document.getElementById('total-carrito').textContent = `Total a Pagar: S/ 0.00`;
         return;
     }
 
-    try {
-        const respuesta = await fetch(`http://localhost:8080/api/carrito/${usuarioId}`);
-        const items = await respuesta.json();
+    let totalAcumulado = 0;
+    const svgBasurero = `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 6 5 6 21 6"></polyline><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path><line x1="10" y1="11" x2="10" y2="17"></line><line x1="14" y1="11" x2="14" y2="17"></line></svg>`;
 
-        tbody.innerHTML = '';
-        let totalAcumulado = 0;
+    c.ids.forEach((id, i) => {
+        const subtotal = c.precios[i] * c.cantidades[i];
+        totalAcumulado += subtotal;
 
-        if (items.length === 0) {
-            tbody.innerHTML = '<tr><td colspan="6" style="text-align: center;">Tu carrito está vacío. ¡Añade algunos libros!</td></tr>';
-            btnComprar.style.display = 'none';
-            document.getElementById('total-carrito').textContent = `Total a Pagar: S/ 0.00`;
-            return;
-        }
-
-        items.forEach(item => {
-            const subtotal = item.libro.precio * item.cantidad;
-            totalAcumulado += subtotal;
-
-            const tr = document.createElement('tr');
-            const svgBasurero = `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 6 5 6 21 6"></polyline><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path><line x1="10" y1="11" x2="10" y2="17"></line><line x1="14" y1="11" x2="14" y2="17"></line></svg>`;
-
-            tr.innerHTML = `
-                <td><img src="../${item.libro.portada}" class="img-carrito" alt="${item.libro.titulo}"></td>
-                <td><strong>${item.libro.titulo}</strong></td>
-                <td>S/ ${item.libro.precio.toFixed(2)}</td>
-                <td>${item.cantidad}</td>
+        const tr = document.createElement('tr');
+        tr.innerHTML = `
+                <td><img src="../${c.portadas[i]}" class="img-carrito" alt="${c.titulos[i]}"></td>
+                <td><strong>${c.titulos[i]}</strong></td>
+                <td>S/ ${c.precios[i].toFixed(2)}</td>
+                <td>${c.cantidades[i]}</td>
                 <td><strong>S/ ${subtotal.toFixed(2)}</strong></td>
                 <td>
-                    <button class="btn-borrar" onclick="eliminarItem(${item.id})">
+                    <button class="btn-borrar" onclick="eliminarItem(${id})">
                         ${svgBasurero} Quitar
                     </button>
                 </td>
             `;
-            tbody.appendChild(tr);
-        });
+        tbody.appendChild(tr);
+    });
 
-        document.getElementById('total-carrito').textContent = `Total a Pagar: S/ ${totalAcumulado.toFixed(2)}`;
-        btnComprar.style.display = 'inline-block';
-
-    } catch (error) {
-        console.error("Error:", error);
-        tbody.innerHTML = '<tr><td colspan="6" style="text-align: center;">Error al cargar el carrito.</td></tr>';
-    }
+    document.getElementById('total-carrito').textContent = `Total a Pagar: S/ ${totalAcumulado.toFixed(2)}`;
+    btnComprar.style.display = 'inline-block';
 }
 
-// Envía una petición DELETE al backend y recarga la tabla si la operación fue exitosa.
-async function eliminarItem(libroId) {
-    const usuarioId = localStorage.getItem('usuario_id');
-    if (!usuarioId) return;
-
+// Quita el producto de los arrays paralelos y vuelve a dibujar la tabla.
+function eliminarItem(libroId) {
     if (!confirm('¿Estás seguro de que deseas quitar este libro del carrito?')) return;
-
-    try {
-        const respuesta = await fetch(`http://localhost:8080/api/carrito/eliminar/${usuarioId}/${libroId}`, { method: 'DELETE' });
-        if (respuesta.ok) {
-            cargarItemsCarrito();
-        } else {
-            const data = await respuesta.json();
-            alert("Error: " + data.mensaje);
-        }
-    } catch (error) {
-        console.error("Error al eliminar:", error);
-        alert("Error al intentar conectar con el servidor.");
-    }
+    quitarProducto(libroId);
+    cargarItemsCarrito();
 }
 
-// El botón se deshabilita durante el proceso para evitar envíos duplicados.
+// Recién al confirmar se exige sesión: se envía el carrito completo al backend
+// para que lo persista, y luego se vacía el carrito temporal.
 async function procesarCompra() {
+    const c = obtenerCarrito();
+    if (c.ids.length === 0) return;
+
     const usuarioId = localStorage.getItem('usuario_id');
-    if (!usuarioId) return;
+    if (!usuarioId) {
+        alert("Para confirmar tu compra primero debes iniciar sesión.");
+        window.location.href = '../login/index.html';
+        return;
+    }
 
     const btn = document.getElementById('btn-comprar');
     btn.textContent = "Procesando pago...";
     btn.disabled = true;
 
+    const items = c.ids.map((id, i) => ({ libro_id: id, cantidad: c.cantidades[i] }));
+
     try {
         const respuesta = await fetch('http://localhost:8080/api/carrito/confirmar', {
             method: 'POST',
             headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({ usuario_id: usuarioId })
+            body: JSON.stringify({ usuario_id: usuarioId, items: items })
         });
 
         const data = await respuesta.json();
 
         if (respuesta.ok) {
             alert("¡Éxito! " + data.mensaje);
+            vaciarCarrito();
             window.location.href = '../index.html';
         } else {
             alert("Error: " + data.mensaje);
