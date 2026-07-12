@@ -644,3 +644,49 @@ nav ul li a:hover {
 .dropdown-perfil a.btn-salir-dropdown {
     color: #ef4444 !important;
 }
+
+/* =========================================
+   BOTÓN DE FAVORITOS (ficha del libro)
+   ========================================= */
+.btn-favorito {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    background: #ffffff;
+    color: #64748b;
+    border: 2px solid #e2e8f0;
+    padding: 13px 22px;
+    font-size: 16px;
+    border-radius: 8px;
+    font-weight: bold;
+    cursor: pointer;
+    transition: 0.3s;
+}
+
+.btn-favorito svg {
+    transition: 0.3s;
+}
+
+.btn-favorito:hover {
+    border-color: #ef4444;
+    color: #ef4444;
+}
+
+/* Estado activo: el libro ya está en favoritos */
+.btn-favorito.activo {
+    border-color: #ef4444;
+    color: #ef4444;
+    background: #fef2f2;
+}
+
+.btn-favorito.activo svg {
+    fill: #ef4444;
+}
+
+@media (max-width: 768px) {
+    .btn-favorito {
+        width: 100%;
+        box-sizing: border-box;
+    }
+}

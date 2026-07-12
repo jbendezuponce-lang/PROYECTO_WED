@@ -45,6 +45,42 @@ function mostrarNotificacion(mensaje, tipo = 'info') {
     }, 3000);
 }
 
+// ── Favoritos (guardados en localStorage, sin tocar la base de datos) ─────────
+// Se guarda solo la lista de ids; la página de favoritos consulta cada libro al backend.
+function obtenerFavoritos() {
+    return JSON.parse(localStorage.getItem('favoritos_ids') || '[]');
+}
+
+function esFavorito(id) {
+    return obtenerFavoritos().includes(id);
+}
+
+// Alterna el estado del libro en favoritos. Devuelve true si quedó agregado.
+function alternarFavorito(id) {
+    const favoritos = obtenerFavoritos();
+    const i = favoritos.indexOf(id);
+    if (i === -1) {
+        favoritos.push(id);
+    } else {
+        favoritos.splice(i, 1);
+    }
+    localStorage.setItem('favoritos_ids', JSON.stringify(favoritos));
+    return i === -1;
+}
+
+// Cambia el estado desde el botón de la ficha del libro y refleja el cambio visual.
+function toggleFavorito(id) {
+    const ahoraEsFavorito = alternarFavorito(id);
+    const btn = document.getElementById('btn-favorito');
+    const txt = document.getElementById('txt-favorito');
+    if (btn) btn.classList.toggle('activo', ahoraEsFavorito);
+    if (txt) txt.textContent = ahoraEsFavorito ? 'En favoritos' : 'Agregar a favoritos';
+    mostrarNotificacion(
+        ahoraEsFavorito ? 'Añadido a favoritos.' : 'Quitado de favoritos.',
+        ahoraEsFavorito ? 'exito' : 'info'
+    );
+}
+
 // ── Detalle del libro ─────────────────────────────────────────────────────────
 // El id del libro se extrae del parámetro ?id= de la URL y se usa en todas las peticiones.
 const parametrosURL = new URLSearchParams(window.location.search);
@@ -109,6 +145,10 @@ async function cargarDetalleLibro() {
                                 <input type="number" id="input-cantidad" class="input-cantidad" value="1" min="1" max="${cantidadStock}">
                                 <button class="btn-comprar-grande" onclick="agregarVariosAlCarrito(${libro.id})" ${cantidadStock === 0 ? 'disabled style="background:gray;"' : ''}>
                                     ${cantidadStock === 0 ? 'Sin Stock' : svgCarrito + ' Añadir al carrito'}
+                                </button>
+                                <button id="btn-favorito" class="btn-favorito ${esFavorito(libro.id) ? 'activo' : ''}" onclick="toggleFavorito(${libro.id})">
+                                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"></path></svg>
+                                    <span id="txt-favorito">${esFavorito(libro.id) ? 'En favoritos' : 'Agregar a favoritos'}</span>
                                 </button>
                             </div>
                         </div>
